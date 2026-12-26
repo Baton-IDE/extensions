@@ -1,0 +1,3 @@
+# The same bytes everywhere: Windows runners would check files out with CRLF,
+# which changes file sizes and sha256 hashes recorded in index.json.
+* text=auto eol=lf

@@ -56,6 +56,7 @@ index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
   - `syntax`: `keyword`, `string`, `comment`, `number`, `type`, `func`, `var`, `prop`, `op`, `tag`, `heading`
   - `terminal`: `background`, `foreground`, `cursor`, `selection`, `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `brightBlack`, `brightRed`, `brightGreen`, `brightYellow`, `brightBlue`, `brightMagenta`, `brightCyan`, `brightWhite`
 - 기존 팔레트를 옮긴 경우 `license`, `author`, `homepage`로 원작자를 표기해 주세요.
+  MIT나 Apache-2.0처럼 고지를 요구하는 라이선스면 원본 `LICENSE` 파일도 확장 폴더에 넣어 주세요(원본에 `NOTICE`가 있으면 함께). 라이선스가 없거나 재배포를 허락하지 않는 작업은 받을 수 없어요.
 
 ## 파일 아이콘 (`contributes.fileIcons`)
 

@@ -599,12 +599,41 @@ export function validateReadableJs(source, where) {
   }
 }
 
+const PATH_PERMISSIONS = ["files.read", "files.write"];
+const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active"];
+
+/** The same rules as `baton_ext::permissions` in the app: users see these before they install. */
+export function validatePermissions(extensionId, permissions) {
+  const where = `${extensionId}: contributes.code.permissions`;
+  if (!isPlainObject(permissions)) fail(`${where} must be an object`);
+  for (const [name, value] of Object.entries(permissions)) {
+    if (FLAG_PERMISSIONS.includes(name)) {
+      if (value !== true) fail(`${where}: ${name} must be true (leave it out otherwise)`);
+    } else if (PATH_PERMISSIONS.includes(name)) {
+      if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
+        fail(`${where}: ${name} must be a list of 1 to 50 path patterns`);
+      }
+      for (const pattern of value) {
+        const ok =
+          typeof pattern === "string" &&
+          [...pattern].length <= 200 &&
+          !/[\\:\p{Cc}]/u.test(pattern) &&
+          pattern.split("/").every((part) => part !== "" && part !== "." && part !== "..");
+        if (!ok) fail(`${where}: ${name} has an invalid path pattern ${JSON.stringify(pattern)}`);
+      }
+    } else {
+      fail(`${where}: unknown permission ${JSON.stringify(name)}`);
+    }
+  }
+}
+
 export function validateCodeSpec(extensionId, code) {
   const where = `${extensionId}: contributes.code`;
   if (!isPlainObject(code)) fail(`${where} must be an object`);
   if (!Number.isInteger(code.api) || code.api < 1 || code.api > CODE_API) {
     fail(`${where}.api must be 1`);
   }
+  if (code.permissions !== undefined) validatePermissions(extensionId, code.permissions);
   if (!isValidRelPath(code.main)) {
     fail(`${where}.main must be a safe relative path`);
   }
@@ -901,6 +930,9 @@ async function loadExtension(rootDir, folderName, options = {}) {
   if (typeof manifest.author === "string") entry.author = manifest.author;
   if (typeof manifest.homepage === "string") entry.homepage = manifest.homepage;
   entry.kinds = kinds;
+  if (code?.permissions !== undefined && Object.keys(code.permissions).length > 0) {
+    entry.permissions = code.permissions;
+  }
   entry.keywords = keywordsFor(languages, themes, languageServers, fileIcons, views, commands);
   entry.files = files;
   return entry;

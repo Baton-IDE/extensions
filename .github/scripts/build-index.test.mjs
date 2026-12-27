@@ -426,6 +426,29 @@ describe("build-index code extensions", () => {
         assert.equal(ok.extensions.length, 1);
         assert.deepEqual(ok.extensions[0].kinds, ["code", "views"]);
 
+        // What it asks for is listed, so that the app can show it before the download.
+        assert.equal("permissions" in ok.extensions[0], false);
+        const withPermissions = (permissions) =>
+          writeJson(path.join(extDir, "extension.json"), {
+            ...baseManifest,
+            contributes: { ...baseManifest.contributes, code: { ...baseManifest.contributes.code, permissions } },
+          });
+        const permissions = { "files.read": ["**/*.rs"], "git.read": true };
+        await withPermissions(permissions);
+        const asking = await buildIndex(root, { check: true });
+        assert.deepEqual(asking.extensions[0].permissions, permissions);
+        for (const wrong of [
+          { http: ["https://a.b"] },
+          { "git.read": "yes" },
+          { "files.read": [] },
+          { "files.read": ["../x"] },
+          { "files.write": ["/etc"] },
+          { "files.write": ["a\\b"] },
+        ]) {
+          await withPermissions(wrong);
+          await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*permission/i);
+        }
+
         // Missing or non-https homepage is rejected.
         const { homepage: _removed, ...noHomepage } = baseManifest;
         await writeJson(path.join(extDir, "extension.json"), noHomepage);

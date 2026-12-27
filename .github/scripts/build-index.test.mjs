@@ -437,6 +437,7 @@ describe("build-index code extensions", () => {
           "files.read": ["**/*.rs"],
           "git.read": true,
           http: ["https://api.github.com", "https://*.a.b:*", "http://localhost:*", "http://[::1]:3000", "ask"],
+          socket: ["db.example.com:5432", "localhost:*", "*.example.com:5432", "[::1]:80", "ask"],
           secrets: true,
         };
         await withPermissions(permissions);
@@ -445,6 +446,7 @@ describe("build-index code extensions", () => {
         for (const wrong of [
           { socket: true },
           { http: "ask" },
+          ...["a.b", "*:1", "*.com:1", "*.127.0.0.1:1", "A.b:1", "a.b:0", "a.b:01", "a.b:70000", "tcp://a.b:1", "a.b:1/", "::1:1", "127.1:1", "a.b:1:*"].map((one) => ({ socket: [one] })),
           ...["*", "https://*", "https://*.com", "https://a.b/", "https://A.b", "https://a.b:443", "https://a.b:1:*", "https://u@a.b", "ftp://a.b", "https://*.127.0.0.1", "http://127.1"].map((one) => ({ http: [one] })),
           { "git.read": "yes" },
           { "files.read": [] },

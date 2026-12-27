@@ -614,6 +614,16 @@ export function isOriginPattern(text) {
   return url.origin === plain && !(anyPort && url.port !== "") && (!below || named);
 }
 
+/** The same rules as `baton_ext::origin::is_address_pattern`: `host:port`, also `*.example.com:5432` and `localhost:*`. */
+export function isAddressPattern(text) {
+  const [, below, host, port] = /^(\*\.)?([^*]+):(\*|[1-9]\d*)$/.exec(text) ?? [];
+  if (!host || (port !== "*" && Number(port) > 65535)) return false;
+  const plain = `http://${host}`;
+  if (!URL.canParse(plain)) return false;
+  const url = new URL(plain);
+  return url.origin === plain && url.port === "" && (!below || (host.includes(".") && !/^[\d.]+$/.test(host)));
+}
+
 /** The same rules as `baton_ext::permissions` in the app: users see these before they install. */
 export function validatePermissions(extensionId, permissions) {
   const where = `${extensionId}: contributes.code.permissions`;
@@ -633,13 +643,14 @@ export function validatePermissions(extensionId, permissions) {
           pattern.split("/").every((part) => part !== "" && part !== "." && part !== "..");
         if (!ok) fail(`${where}: ${name} has an invalid path pattern ${JSON.stringify(pattern)}`);
       }
-    } else if (name === "http") {
+    } else if (name === "http" || name === "socket") {
       if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
-        fail(`${where}: http must be a list of 1 to 50 addresses`);
+        fail(`${where}: ${name} must be a list of 1 to 50 addresses`);
       }
+      const right = name === "http" ? isOriginPattern : isAddressPattern;
       for (const one of value) {
-        const ok = typeof one === "string" && one.length <= 200 && (one === "ask" || isOriginPattern(one));
-        if (!ok) fail(`${where}: http has an invalid address ${JSON.stringify(one)}`);
+        const ok = typeof one === "string" && one.length <= 200 && (one === "ask" || right(one));
+        if (!ok) fail(`${where}: ${name} has an invalid address ${JSON.stringify(one)}`);
       }
     } else {
       fail(`${where}: unknown permission ${JSON.stringify(name)}`);

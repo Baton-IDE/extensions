@@ -2,7 +2,7 @@
   "id": "lsp-c-cpp",
   "name": "C & C++",
   "version": "1.0.0",
-  "description": "C와 C++ 자동완성, 오류 표시, 정의로 이동",
+  "description": "Completion, errors and go to definition for C and C++",
   "publisher": "baton",
   "baton": "0.3.3",
   "license": "Apache-2.0 WITH LLVM-exception",

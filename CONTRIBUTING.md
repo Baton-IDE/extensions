@@ -1,6 +1,6 @@
 # 확장 기여 가이드
 
-Baton 확장 레지스트리에 테마, 파일 아이콘, 언어 서버 확장을 추가하거나 수정하는 방법을 안내해요.
+Baton 확장 레지스트리에 테마, 파일 아이콘, 언어 서버, 언어 팩 확장을 추가하거나 수정하는 방법을 안내해요.
 현재 레지스트리는 **데이터 전용 확장**과 **외부 언어 서버(LSP) 정의**만 받아요.
 코드를 실행하는 확장(`contributes.code`)은 아직 운영 중이 아니므로 지금은 등록할 수 없어요.
 
@@ -21,7 +21,7 @@ index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
 
 | 필드 | 필수 | 설명 |
 | --- | :---: | --- |
-| `id` | O | `[a-z0-9-]+` 형식의 고유 ID. 폴더 이름과 같아야 해요. (`theme-<이름>`, `icons-<이름>`, `lsp-<이름>` 권장) |
+| `id` | O | `[a-z0-9-]+` 형식의 고유 ID. 폴더 이름과 같아야 해요. (`theme-<이름>`, `icons-<이름>`, `lsp-<이름>`, `locale-<언어>` 권장) |
 | `name` | O | 표시 이름. |
 | `version` | O | `x.y.z` 형식의 시맨틱 버전. **확장을 수정할 때마다 반드시 올려야 해요.** |
 | `description` | - | 짧은 설명. |
@@ -30,7 +30,7 @@ index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
 | `license` | - | 원본 작업의 SPDX 라이선스 ID (예: `"MIT"`). |
 | `author` | - | 원본 제작자 또는 프로젝트. |
 | `homepage` | - | 원본 프로젝트 페이지 URL. |
-| `contributes` | O | 확장 기여 목록 객체. `themes`, `fileIcons`, `languageServers` 중 하나 이상을 비어 있지 않은 배열로 포함해야 해요. |
+| `contributes` | O | 확장 기여 목록 객체. `themes`, `fileIcons`, `languageServers`, `translations` 중 하나 이상을 비어 있지 않은 배열로 포함해야 해요. |
 
 > `contributes.languages`는 Baton 0.2 호환을 위한 구형 종류예요. 기존 확장의 호환용으로만 남아 있으며, 새로운 확장에서는 받지 않아요.
 
@@ -130,6 +130,25 @@ Baton이 실행 전 아티팩트를 검증하거나 동일하게 재현할 수 �
   - Baton은 자체 데이터 폴더에 `npm install --ignore-scripts --no-audit --no-fund --omit=dev`로 설치하고 해석된 JS 파일을 `node`로 실행해요.
 - **`go`**: `{ "go": { "module": "<모듈>", "version": "v<x.y.z>", "bin": "<실행파일>" } }`
   - `v`로 시작하는 정확한 버전(선택적 `-prerelease`, `+incompatible`)만 허용해요(`latest` 불가). Baton이 자체 `GOBIN`으로 `go install <module>@<version>`을 실행해요.
+
+## 언어 팩 (`contributes.translations`)
+
+Baton의 화면 글자를 다른 언어로 바꿔요. 코드에 있는 영어가 열쇠이고, 팩에 없는 문장은 영어로 나와요.
+배열의 각 항목은 언어 하나예요. `locale-ko` 폴더를 참고하세요.
+
+| 필드 | 필수 | 설명 |
+| --- | :---: | --- |
+| `language` | O | 언어 태그 (예: `ja`, `pt-BR`, `zh-Hant`). `en`은 쓸 수 없어요. |
+| `name` | O | 그 언어로 적은 언어 이름 (예: `日本語`). |
+| `path` | O | 번역 JSON 파일의 상대 경로 (예: `ja.json`, 최대 1 MB). |
+| `offer`, `accept`, `dismiss` | - | 시스템 언어가 같은 사람에게 한 번 보여주는 제안 문구와 두 버튼 글자. 그 언어로 적고, 셋을 함께 넣어야 해요(각 200자까지). |
+
+1. Baton 저장소의 [`native/locales/en.json`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/en.json)을 `<언어>.json`으로 복사하고 `language`를 바꿔요.
+2. **값만** 번역해요. 열쇠(영어)와 `{name}` 같은 자리표시자는 그대로 둬요. 개수에 따라 달라지는 문장은 `one`, `few`, `many`, `other` 중 그 언어에 있는 형태로 적어요(`other`는 필수).
+3. `extension|…` 열쇠로 이 저장소의 확장 설명도 번역할 수 있어요(선택).
+
+자세한 규칙은 Baton 저장소의 [`native/locales/README.md`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/README.md)에 있어요.
+이미 있는 언어의 표현을 고치는 PR도 환영해요. 이때도 `version`을 올려 주세요.
 
 ## 로컬에서 검증하고 시험하기
 

@@ -13,6 +13,7 @@ import {
   validateFileIconSvg,
   validateLanguageServer,
   validateReadableJs,
+  validateTranslationData,
   validateViews,
 } from "./build-index.mjs";
 
@@ -527,5 +528,44 @@ describe("build-index repository scanning and --check", () => {
       assert.equal(written.extensions.length, 1);
       assert.equal(written.extensions[0].id, "theme-sample");
     });
+  });
+});
+
+describe("build-index translations", () => {
+  const translation = {
+    language: "ko",
+    name: "한국어",
+    path: "ko.json",
+    offer: "Baton을 한국어로 쓸 수 있어요.",
+    accept: "설치하고 다시 시작",
+    dismiss: "괜찮아요",
+  };
+  const manifest = { id: "locale-ko", name: "한국어", version: "1.0.0", contributes: { translations: [translation] } };
+  const data = { language: "ko", texts: { "Close {name}": "{name} 닫기", "{n} files": { other: "파일 {n}개" }, "gpui_component.Diff.X": "%{side}" } };
+
+  it("puts what is needed for the offer into the index, without the path", async () => {
+    await withTempDir(async (root) => {
+      await writeJson(path.join(root, "locale-ko", "extension.json"), manifest);
+      await writeJson(path.join(root, "locale-ko", "ko.json"), data);
+      const [entry] = (await buildIndex(root, { check: true })).extensions;
+      const { path: _, ...rest } = translation;
+      assert.deepEqual(entry.kinds, ["translations"]);
+      assert.deepEqual(entry.translations, [rest]);
+      assert.ok(entry.keywords.includes("ko"));
+
+      for (const bad of [{ language: "KO" }, { language: "en" }, { name: "" }, { path: "../ko.json" }, { path: "no.json" }, { accept: undefined }]) {
+        const translations = [{ ...translation, ...bad }];
+        await writeJson(path.join(root, "locale-ko", "extension.json"), { ...manifest, contributes: { translations } });
+        await assert.rejects(() => buildIndex(root, { check: true }), /locale-ko/, JSON.stringify(bad));
+      }
+    });
+  });
+
+  it("refuses texts that Baton couldn't show", () => {
+    assert.doesNotThrow(() => validateTranslationData(data, "ko", "x"));
+    assert.throws(() => validateTranslationData(data, "ja", "x"), /language/);
+    for (const texts of [{}, { a: "" }, { a: 1 }, { a: { one: "x" } }, { a: { other: "x", lots: "y" } }, { "Close {name}": "{nome} 닫기" }]) {
+      assert.throws(() => validateTranslationData({ language: "ko", texts }, "ko", "x"), undefined, JSON.stringify(texts));
+    }
   });
 });

@@ -2,7 +2,7 @@
   "id": "lsp-web",
   "name": "HTML, CSS & JSON",
   "version": "1.0.0",
-  "description": "HTML, CSS, JSON 자동완성, 오류 표시, 정의로 이동",
+  "description": "Completion, errors and go to definition for HTML, CSS and JSON",
   "publisher": "baton",
   "baton": "0.3.3",
   "license": "MIT",

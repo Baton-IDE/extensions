@@ -14,6 +14,7 @@ Baton 왼쪽 사이드바의 **확장** 탭을 열면 이 레지스트리의 확
 | `themes` | 6 | 앱·편집기·터미널 색상 테마 | `theme-catppuccin`, `theme-tokyo-night`, `theme-dracula` |
 | `fileIcons` | 1 | 파일 트리·탭의 파일/폴더 아이콘 | `icons-material` |
 | `languageServers` | 11 | 자동완성·진단·정의를 제공하는 LSP 서버 | `lsp-typescript`, `lsp-rust`, `lsp-python` |
+| `translations` | 1 | Baton 화면의 언어 팩 | `locale-ko` |
 | `languages` | 13 | Baton 0.2 호환 문법 강조 (신규 등록 미지원) | `lang-go`, `lang-kotlin`, `lang-shell` |
 
 ## 기여하기

@@ -2,7 +2,7 @@
   "id": "icons-material",
   "name": "Material Icons",
   "version": "1.0.0",
-  "description": "파일과 폴더를 종류별 컬러 아이콘으로 보여줘요.",
+  "description": "Shows files and folders with colored icons by type",
   "publisher": "baton",
   "baton": "0.3.3",
   "license": "MIT",

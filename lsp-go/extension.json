@@ -2,7 +2,7 @@
   "id": "lsp-go",
   "name": "Go",
   "version": "1.0.0",
-  "description": "Go 자동완성, 오류 표시, 정의로 이동",
+  "description": "Completion, errors and go to definition for Go",
   "publisher": "baton",
   "baton": "0.3.3",
   "license": "BSD-3-Clause",

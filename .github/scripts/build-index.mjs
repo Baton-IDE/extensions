@@ -751,6 +751,68 @@ export function validateCommands(extensionId, commands) {
   }
 }
 
+/** `baton_i18n::valid_language` in the app. */
+const LANGUAGE_TAG_RE = /^(?=.{2,16}$)[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const PLURAL_FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
+const COMPONENT_PREFIX = "gpui_component.";
+const MAX_OFFER_CHARS = 200;
+
+function placeholdersOf(text) {
+  return new Set([...text.replaceAll("{{", "").matchAll(/\{([^{}]*)\}/g)].map((match) => match[1]));
+}
+
+/** What `Pack::parse` in the app reads; it would silently leave out what is refused here. */
+export function validateTranslationData(data, language, where) {
+  if (!isPlainObject(data)) fail(`${where} must be a JSON object`);
+  if (data.language !== language) fail(`${where}.language must be "${language}"`);
+  if (!isPlainObject(data.texts) || Object.keys(data.texts).length === 0) fail(`${where}.texts must be a non-empty object`);
+  for (const [key, value] of Object.entries(data.texts)) {
+    const at = `${where}.texts[${JSON.stringify(key)}]`;
+    const forms = typeof value === "string" ? { other: value } : value;
+    if (!isPlainObject(forms) || forms.other === undefined) fail(`${at} must be a text or an object of plural forms with "other"`);
+    for (const [form, text] of Object.entries(forms)) {
+      if (!PLURAL_FORMS.has(form)) fail(`${at}.${form} isn't a plural form`);
+      if (typeof text !== "string" || !text.trim()) fail(`${at} must not be empty`);
+      if (key.startsWith(COMPONENT_PREFIX)) continue;
+      const known = placeholdersOf(key);
+      for (const name of placeholdersOf(text)) {
+        if (name !== "n" && !known.has(name)) fail(`${at}: {${name}} isn't in the English text`);
+      }
+    }
+  }
+}
+
+async function validateTranslation(extensionId, index, entry, dir) {
+  const where = `${extensionId}: contributes.translations[${index}]`;
+  if (!isPlainObject(entry)) fail(`${where} must be an object`);
+  if (typeof entry.language !== "string" || !LANGUAGE_TAG_RE.test(entry.language) || entry.language === "en") {
+    fail(`${where}.language must be a language tag such as "ko" or "pt-BR"`);
+  }
+  if (typeof entry.name !== "string" || !entry.name.trim() || entry.name.length > 64) fail(`${where}.name is required`);
+  const offer = ["offer", "accept", "dismiss"];
+  for (const key of offer) {
+    if (entry[key] === undefined) {
+      if (offer.some((other) => entry[other] !== undefined)) fail(`${where} needs all of ${offer.join(", ")}, or none`);
+    } else if (typeof entry[key] !== "string" || !entry[key].trim() || entry[key].length > MAX_OFFER_CHARS) {
+      fail(`${where}.${key} must be a text of up to ${MAX_OFFER_CHARS} characters`);
+    }
+  }
+  if (!isValidRelPath(entry.path)) fail(`${where}.path must be a safe relative path`);
+  let text;
+  try {
+    text = await readFile(path.join(dir, entry.path), "utf8");
+  } catch {
+    fail(`${where}.path: ${entry.path} not found`);
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    fail(`${where}.path: ${entry.path} is not valid JSON (${error.message})`);
+  }
+  validateTranslationData(data, entry.language, `${where} (${entry.path})`);
+}
+
 export function kindsFor(contributes) {
   return Object.keys(contributes)
     .filter((kind) => {
@@ -900,6 +962,17 @@ async function loadExtension(rootDir, folderName, options = {}) {
     }
   }
 
+  const translations = manifest.contributes.translations;
+  if (translations !== undefined) {
+    if (!Array.isArray(translations) || translations.length === 0) {
+      fail(`${folderName}: contributes.translations must be a non-empty array`);
+    }
+    for (const [index, item] of translations.entries()) await validateTranslation(manifest.id, index, item, dir);
+    if (new Set(translations.map((item) => item.language)).size !== translations.length) {
+      fail(`${folderName}: contributes.translations has a language twice`);
+    }
+  }
+
   const code = manifest.contributes.code;
   if (code !== undefined) {
     if (!allowCode) {
@@ -932,9 +1005,10 @@ async function loadExtension(rootDir, folderName, options = {}) {
     themes === undefined &&
     languageServers === undefined &&
     fileIcons === undefined &&
+    translations === undefined &&
     code === undefined
   ) {
-    fail(`${folderName}: contributes must have a non-empty languages, themes, languageServers, fileIcons, or code entry`);
+    fail(`${folderName}: contributes must have a non-empty languages, themes, languageServers, fileIcons, translations, or code entry`);
   }
 
   const files = [];
@@ -971,7 +1045,12 @@ async function loadExtension(rootDir, folderName, options = {}) {
   if (code?.permissions !== undefined && Object.keys(code.permissions).length > 0) {
     entry.permissions = code.permissions;
   }
+  // Without the path: what Baton needs to offer a language before anything is downloaded.
+  if (translations !== undefined) entry.translations = translations.map(({ path: _, ...rest }) => rest);
   entry.keywords = keywordsFor(languages, themes, languageServers, fileIcons, views, commands);
+  for (const item of translations ?? []) {
+    entry.keywords.push(...["language", "translation", item.language, item.name].filter((word) => !entry.keywords.includes(word)));
+  }
   entry.files = files;
   return entry;
 }

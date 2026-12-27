@@ -2,7 +2,7 @@
   "id": "lsp-rust",
   "name": "Rust",
   "version": "1.0.0",
-  "description": "Rust 자동완성, 오류 표시, 정의로 이동",
+  "description": "Completion, errors and go to definition for Rust",
   "publisher": "baton",
   "baton": "0.3.3",
   "license": "MIT OR Apache-2.0",

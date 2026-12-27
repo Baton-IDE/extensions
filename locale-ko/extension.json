@@ -1,0 +1,23 @@
+{
+  "id": "locale-ko",
+  "name": "한국어",
+  "version": "1.0.0",
+  "description": "Korean language pack for Baton",
+  "publisher": "baton",
+  "baton": "0.3.5",
+  "license": "MIT",
+  "author": "Baton",
+  "homepage": "https://github.com/Baton-IDE/extensions",
+  "contributes": {
+    "translations": [
+      {
+        "language": "ko",
+        "name": "한국어",
+        "path": "ko.json",
+        "offer": "Baton을 한국어로 쓸 수 있어요.",
+        "accept": "설치하고 다시 시작",
+        "dismiss": "괜찮아요"
+      }
+    ]
+  }
+}

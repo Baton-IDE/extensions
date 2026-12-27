@@ -600,7 +600,19 @@ export function validateReadableJs(source, where) {
 }
 
 const PATH_PERMISSIONS = ["files.read", "files.write"];
-const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active"];
+const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active", "secrets", "secrets.read"];
+
+/** The same rules as `baton_ext::origin::is_pattern`: an origin, also `https://*.example.com` and with `:*`. */
+export function isOriginPattern(text) {
+  const anyPort = text.endsWith(":*");
+  const [, scheme, below, host] = /^(https?):\/\/(\*\.)?([^*]+)$/.exec(anyPort ? text.slice(0, -2) : text) ?? [];
+  if (!host) return false;
+  const plain = `${scheme}://${host}`;
+  if (!URL.canParse(plain)) return false;
+  const url = new URL(plain);
+  const named = url.hostname.includes(".") && !/^[\d.]+$/.test(url.hostname);
+  return url.origin === plain && !(anyPort && url.port !== "") && (!below || named);
+}
 
 /** The same rules as `baton_ext::permissions` in the app: users see these before they install. */
 export function validatePermissions(extensionId, permissions) {
@@ -620,6 +632,14 @@ export function validatePermissions(extensionId, permissions) {
           !/[\\:\p{Cc}]/u.test(pattern) &&
           pattern.split("/").every((part) => part !== "" && part !== "." && part !== "..");
         if (!ok) fail(`${where}: ${name} has an invalid path pattern ${JSON.stringify(pattern)}`);
+      }
+    } else if (name === "http") {
+      if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
+        fail(`${where}: http must be a list of 1 to 50 addresses`);
+      }
+      for (const one of value) {
+        const ok = typeof one === "string" && one.length <= 200 && (one === "ask" || isOriginPattern(one));
+        if (!ok) fail(`${where}: http has an invalid address ${JSON.stringify(one)}`);
       }
     } else {
       fail(`${where}: unknown permission ${JSON.stringify(name)}`);

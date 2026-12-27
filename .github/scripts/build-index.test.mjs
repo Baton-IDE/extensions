@@ -433,12 +433,19 @@ describe("build-index code extensions", () => {
             ...baseManifest,
             contributes: { ...baseManifest.contributes, code: { ...baseManifest.contributes.code, permissions } },
           });
-        const permissions = { "files.read": ["**/*.rs"], "git.read": true };
+        const permissions = {
+          "files.read": ["**/*.rs"],
+          "git.read": true,
+          http: ["https://api.github.com", "https://*.a.b:*", "http://localhost:*", "http://[::1]:3000", "ask"],
+          secrets: true,
+        };
         await withPermissions(permissions);
         const asking = await buildIndex(root, { check: true });
         assert.deepEqual(asking.extensions[0].permissions, permissions);
         for (const wrong of [
-          { http: ["https://a.b"] },
+          { socket: true },
+          { http: "ask" },
+          ...["*", "https://*", "https://*.com", "https://a.b/", "https://A.b", "https://a.b:443", "https://a.b:1:*", "https://u@a.b", "ftp://a.b", "https://*.127.0.0.1", "http://127.1"].map((one) => ({ http: [one] })),
           { "git.read": "yes" },
           { "files.read": [] },
           { "files.read": ["../x"] },

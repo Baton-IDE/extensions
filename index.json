@@ -5,7 +5,7 @@
       "id": "icons-material",
       "name": "Material Icons",
       "version": "1.0.0",
-      "description": "파일과 폴더를 종류별 컬러 아이콘으로 보여줘요.",
+      "description": "Shows files and folders with colored icons by type",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -23,8 +23,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "2b1154204d44b754685df7b036009f04bb07a1fd7de4f6639fba9d7b729757f5",
-          "size": 517
+          "sha256": "3354eb94c904433bcba995ccd97f8fd68c27f7d93c1b8960518e79b1431ad8b1",
+          "size": 501
         },
         {
           "path": "LICENSE",
@@ -337,10 +337,51 @@
       ]
     },
     {
+      "id": "locale-ko",
+      "name": "한국어",
+      "version": "1.0.0",
+      "description": "Korean language pack for Baton",
+      "publisher": "baton",
+      "baton": "0.3.5",
+      "license": "MIT",
+      "author": "Baton",
+      "homepage": "https://github.com/Baton-IDE/extensions",
+      "kinds": [
+        "translations"
+      ],
+      "translations": [
+        {
+          "language": "ko",
+          "name": "한국어",
+          "offer": "Baton을 한국어로 쓸 수 있어요.",
+          "accept": "설치하고 다시 시작",
+          "dismiss": "괜찮아요"
+        }
+      ],
+      "keywords": [
+        "language",
+        "translation",
+        "ko",
+        "한국어"
+      ],
+      "files": [
+        {
+          "path": "extension.json",
+          "sha256": "c35a0abe84592b94ec42769e1844f425585b9472ead2ac093c9a3d72bda1fe6b",
+          "size": 555
+        },
+        {
+          "path": "ko.json",
+          "sha256": "b343b9db333ec893ccaaca00437a3493b731bb21ed1cd5ff4f9adcb6e833619a",
+          "size": 166334
+        }
+      ]
+    },
+    {
       "id": "lsp-bash",
       "name": "Bash",
       "version": "1.0.0",
-      "description": "셸 스크립트 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for shell scripts",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -358,8 +399,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "b7f5cc1a41f34792831abbded20e0a97f1e4bf2229533438721d9c6ae8bb1b67",
-          "size": 950
+          "sha256": "0bfab71e3e00064ecfb26b6e02ac8e97b336d0a32ac5bf6cfb44f1b43b483767",
+          "size": 945
         }
       ]
     },
@@ -367,7 +408,7 @@
       "id": "lsp-c-cpp",
       "name": "C & C++",
       "version": "1.0.0",
-      "description": "C와 C++ 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for C and C++",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "Apache-2.0 WITH LLVM-exception",
@@ -392,8 +433,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "ab9c56dd58006bb123f3572f624bce48c62f6d53085231089900ce7a46fc2eac",
-          "size": 2662
+          "sha256": "239b8761eac0ffbb40fa28a160ea69d8e6415ad8c79dcf928c8b6072a210c46d",
+          "size": 2661
         }
       ]
     },
@@ -401,7 +442,7 @@
       "id": "lsp-go",
       "name": "Go",
       "version": "1.0.0",
-      "description": "Go 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for Go",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "BSD-3-Clause",
@@ -419,8 +460,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "a5db9b929c76c2042b6bae2527767399121f57a63421598531266470495e679d",
-          "size": 1003
+          "sha256": "147e539a844c61b1568be92e35e7b4b6e49ed87045682a8405fc97402f901d3b",
+          "size": 1001
         }
       ]
     },
@@ -428,7 +469,7 @@
       "id": "lsp-java",
       "name": "Java",
       "version": "1.0.0",
-      "description": "Java 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for Java",
       "publisher": "baton",
       "baton": "0.3.4",
       "license": "EPL-2.0",
@@ -446,8 +487,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "aa6367311128574882a9cc50eebfd058f0f932bdd823de711c045e279a2117f1",
-          "size": 9051
+          "sha256": "a01de412c1fdab7b27a7baa31ac7522463b140f23f91bafdf648ce506f57baa5",
+          "size": 9049
         }
       ]
     },
@@ -455,7 +496,7 @@
       "id": "lsp-lua",
       "name": "Lua",
       "version": "1.0.0",
-      "description": "Lua 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for Lua",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -472,8 +513,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "3015692f486b8f4cf468224010c2b66abad5a2589cf69a4e5a5168ba8545d827",
-          "size": 2834
+          "sha256": "a157f12a03861865755c7079f2d1d8d42806a03f54e677456f480585a49fe79f",
+          "size": 2832
         }
       ]
     },
@@ -481,7 +522,7 @@
       "id": "lsp-python",
       "name": "Python",
       "version": "1.0.0",
-      "description": "Python 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for Python",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -500,8 +541,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "c25cd0da25b52bef5ac796c9e0afdfd28938ac64ec4a438b59babfc3858a56c8",
-          "size": 1305
+          "sha256": "c27943d08226c0f7b9eefa4ac46e042cc2694018a1359853dc66cf7cc46d9d1b",
+          "size": 1303
         }
       ]
     },
@@ -509,7 +550,7 @@
       "id": "lsp-rust",
       "name": "Rust",
       "version": "1.0.0",
-      "description": "Rust 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for Rust",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT OR Apache-2.0",
@@ -526,8 +567,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "4d9525c066335e90d0fc6617248efd6b549fb0378c1223364873edd27714507f",
-          "size": 2851
+          "sha256": "b1ca8316251f194673a803b223491ca4ce614ec4e37c824d66f9350c24db232e",
+          "size": 2849
         }
       ]
     },
@@ -535,7 +576,7 @@
       "id": "lsp-toml",
       "name": "TOML",
       "version": "1.0.0",
-      "description": "TOML 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for TOML",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -553,8 +594,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "c2dca54bf69bd2148806b125c80992360df41bc4503ec7d0f33c347fb267bb80",
-          "size": 2548
+          "sha256": "7b83f790c6a6ae0c05d284ae003ce4cda862794cd68f3a58a4d9d92e645a37e4",
+          "size": 2546
         }
       ]
     },
@@ -562,7 +603,7 @@
       "id": "lsp-typescript",
       "name": "TypeScript & JavaScript",
       "version": "1.0.0",
-      "description": "TypeScript와 JavaScript 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for TypeScript and JavaScript",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "Apache-2.0",
@@ -589,8 +630,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "39b6157ca59ca33e6c5a6efca5d0dd28f8e5c4872b1f7509447a2f26f302ea52",
-          "size": 1636
+          "sha256": "8cb2c90ec66954953dc88555f15524fcc78d01aba01b6dce124087d9727f8c65",
+          "size": 1635
         }
       ]
     },
@@ -598,7 +639,7 @@
       "id": "lsp-web",
       "name": "HTML, CSS & JSON",
       "version": "1.0.0",
-      "description": "HTML, CSS, JSON 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for HTML, CSS and JSON",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -628,8 +669,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "d94f3e2b8d810c9036dbcda24a7269ce531589666eeacb10ada875f4ebee6889",
-          "size": 2722
+          "sha256": "b982a1a5f3daa907100cf781ae94a3eab3d847860ce7d153f0a73c085f8237ba",
+          "size": 2723
         }
       ]
     },
@@ -637,7 +678,7 @@
       "id": "lsp-yaml",
       "name": "YAML",
       "version": "1.0.0",
-      "description": "YAML 자동완성, 오류 표시, 정의로 이동",
+      "description": "Completion, errors and go to definition for YAML",
       "publisher": "baton",
       "baton": "0.3.3",
       "license": "MIT",
@@ -655,8 +696,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "1003459aa5188dec653c386ed724e49dd63015788ef85794b5660db9dc18fdce",
-          "size": 936
+          "sha256": "819b54f80f5bcd478b92f289bcf86cc6eda9774a3961bd7082d7ee836e217491",
+          "size": 934
         }
       ]
     },

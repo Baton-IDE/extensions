@@ -600,7 +600,10 @@ export function validateReadableJs(source, where) {
 }
 
 const PATH_PERMISSIONS = ["files.read", "files.write"];
-const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active", "secrets", "secrets.read"];
+const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active", "server", "secrets", "secrets.read"];
+
+/** `baton_ext::permissions::IPC_APPS`. */
+const IPC_APPS = ["discord"];
 
 /** The same rules as `baton_ext::origin::is_pattern`: an origin, also `https://*.example.com` and with `:*`. */
 export function isOriginPattern(text) {
@@ -642,6 +645,10 @@ export function validatePermissions(extensionId, permissions) {
           !/[\\:\p{Cc}]/u.test(pattern) &&
           pattern.split("/").every((part) => part !== "" && part !== "." && part !== "..");
         if (!ok) fail(`${where}: ${name} has an invalid path pattern ${JSON.stringify(pattern)}`);
+      }
+    } else if (name === "ipc") {
+      if (!Array.isArray(value) || value.length === 0 || !value.every((one) => IPC_APPS.includes(one))) {
+        fail(`${where}: ipc must be a list of: ${IPC_APPS.join(", ")}`);
       }
     } else if (name === "http" || name === "socket") {
       if (!Array.isArray(value) || value.length === 0 || value.length > 50) {

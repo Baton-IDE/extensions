@@ -600,7 +600,7 @@ export function validateReadableJs(source, where) {
 }
 
 const PATH_PERMISSIONS = ["files.read", "files.write"];
-const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active", "server", "secrets", "secrets.read"];
+const FLAG_PERMISSIONS = ["git.read", "history.read", "editor.active", "server", "secrets", "secrets.read", "background"];
 
 /** `baton_ext::permissions::IPC_APPS`. */
 const IPC_APPS = ["discord"];

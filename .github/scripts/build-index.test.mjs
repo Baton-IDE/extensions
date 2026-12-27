@@ -437,6 +437,7 @@ describe("build-index code extensions", () => {
           "files.read": ["**/*.rs"],
           "git.read": true,
           server: true,
+          background: true,
           ipc: ["discord"],
           http: ["https://api.github.com", "https://*.a.b:*", "http://localhost:*", "http://[::1]:3000", "ask"],
           socket: ["db.example.com:5432", "localhost:*", "*.example.com:5432", "[::1]:80", "ask"],

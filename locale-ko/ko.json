@@ -2233,12 +2233,12 @@
     "“{title}” can't have this value.": "“{title}” 설정에 쓸 수 없는 값이에요.",
     "extension|Colors each level of indentation, so you can see at a glance how deep a line is.": "들여쓰기를 단계별로 다른 색으로 칠해서, 얼마나 깊은 줄인지 한눈에 보여줘요.",
     "extension|Color the indentation": "들여쓰기에 색 칠하기",
-    "extension|Strength": "진하기",
-    "extension|How strong the colors are, in percent.": "색이 얼마나 진한지 퍼센트로 정해요.",
     "extension|Level 1": "1단계",
     "extension|Level 2": "2단계",
     "extension|Level 3": "3단계",
     "extension|Level 4": "4단계",
-    "extension|Deeper levels start again with the first color.": "더 깊은 단계는 첫 번째 색부터 다시 써요."
+    "extension|Deeper levels start again with the first color.": "더 깊은 단계는 첫 번째 색부터 다시 써요.",
+    "extension|Opacity (%)": "불투명도 (%)",
+    "extension|Lower is more see-through, 100 is solid.": "낮출수록 투명해지고, 100이면 비치지 않아요."
   }
 }

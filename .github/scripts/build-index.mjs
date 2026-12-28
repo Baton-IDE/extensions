@@ -23,8 +23,18 @@ const ID_RE = /^[a-z0-9-]+$/;
 /** Matches `baton_ext::manifest::valid_id`: ASCII letters, digits, `.`, `-`, `_`, up to 64 chars. */
 const EXT_ITEM_ID_RE = /^[A-Za-z0-9._-]{1,64}$/;
 const CODE_API = 1;
+/**
+ * The extensions with code that the maintainers have read and tried. All others are refused, since
+ * extensions with code aren't open for submission yet. Only maintainers add to this list.
+ */
+const REVIEWED_CODE = new Set(["indent-rainbow"]);
 const MAX_CODE_VIEWS = 16;
 const MAX_CODE_COMMANDS = 100;
+const MAX_CODE_DECORATIONS = 8;
+const MAX_CODE_SETTINGS = 50;
+const MAX_SETTING_OPTIONS = 100;
+const MAX_SETTING_WORDS = 500;
+const MAX_SETTING_TEXT = 10_000;
 const VIEW_PLACES = new Set(["side", "tab"]);
 /** LSP language ids may have dots, e.g. `go.mod`. */
 const LANGUAGE_ID_RE = /^[a-z0-9._+-]+$/;
@@ -751,6 +761,74 @@ export function validateCommands(extensionId, commands) {
   }
 }
 
+/** What the extension paints in the editor. */
+export function validateDecorations(extensionId, decorations) {
+  const where = `${extensionId}: contributes.decorations`;
+  if (!Array.isArray(decorations)) fail(`${where} must be an array`);
+  if (decorations.length > MAX_CODE_DECORATIONS) {
+    fail(`${where} must have at most ${MAX_CODE_DECORATIONS} entries`);
+  }
+  const seen = new Set();
+  for (const [index, one] of decorations.entries()) {
+    const dwhere = `${where}[${index}]`;
+    if (!isPlainObject(one)) fail(`${dwhere} must be an object`);
+    if (typeof one.id !== "string" || !EXT_ITEM_ID_RE.test(one.id)) fail(`${dwhere}.id must match ${EXT_ITEM_ID_RE}`);
+    if (seen.has(one.id)) fail(`${dwhere}.id "${one.id}" is duplicated`);
+    seen.add(one.id);
+    if (typeof one.title !== "string" || !one.title.trim()) fail(`${dwhere}.title is required`);
+  }
+}
+
+/** The same rules as `baton_ext::settings` in the app, which refuses the whole extension otherwise. */
+export function validateSettings(extensionId, settings) {
+  const where = `${extensionId}: contributes.settings`;
+  if (!Array.isArray(settings)) fail(`${where} must be an array`);
+  if (settings.length > MAX_CODE_SETTINGS) fail(`${where} must have at most ${MAX_CODE_SETTINGS} entries`);
+  const short = (text) => typeof text === "string" && [...text].length <= MAX_SETTING_WORDS;
+  const seen = new Set();
+  for (const [index, one] of settings.entries()) {
+    const swhere = `${where}[${index}]`;
+    if (!isPlainObject(one)) fail(`${swhere} must be an object`);
+    if (typeof one.id !== "string" || !EXT_ITEM_ID_RE.test(one.id)) fail(`${swhere}.id must match ${EXT_ITEM_ID_RE}`);
+    if (seen.has(one.id)) fail(`${swhere}.id "${one.id}" is duplicated`);
+    seen.add(one.id);
+    if (!short(one.title) || !one.title.trim()) fail(`${swhere}.title is required (at most ${MAX_SETTING_WORDS} characters)`);
+    if (one.description !== undefined && !short(one.description)) {
+      fail(`${swhere}.description must be a string of at most ${MAX_SETTING_WORDS} characters`);
+    }
+    const value = one.default;
+    let ok;
+    switch (one.type) {
+      case "boolean":
+        ok = typeof value === "boolean";
+        break;
+      case "number": {
+        const limits = [one.min, one.max].filter((limit) => limit !== undefined);
+        ok = [value, ...limits].every(Number.isFinite) && !(value < one.min) && !(value > one.max);
+        break;
+      }
+      case "string":
+        ok =
+          (value === undefined || (typeof value === "string" && [...value].length <= MAX_SETTING_TEXT)) &&
+          (one.placeholder === undefined || short(one.placeholder));
+        break;
+      case "select":
+        ok =
+          Array.isArray(one.options) &&
+          one.options.length <= MAX_SETTING_OPTIONS &&
+          one.options.every((option) => isPlainObject(option) && short(option.value) && short(option.label)) &&
+          one.options.some((option) => option.value === value);
+        break;
+      case "color":
+        ok = typeof value === "string" && COLOR_RE.test(value);
+        break;
+      default:
+        fail(`${swhere}.type must be boolean, number, string, select or color`);
+    }
+    if (!ok) fail(`${swhere}: the default or the limits don't fit type "${one.type}"`);
+  }
+}
+
 /** `baton_i18n::valid_language` in the app. */
 const LANGUAGE_TAG_RE = /^(?=.{2,16}$)[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 const PLURAL_FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
@@ -975,7 +1053,7 @@ async function loadExtension(rootDir, folderName, options = {}) {
 
   const code = manifest.contributes.code;
   if (code !== undefined) {
-    if (!allowCode) {
+    if (!allowCode && !REVIEWED_CODE.has(manifest.id)) {
       fail(`${folderName}: contributes.code is not allowed; extensions with code aren't open for submission yet`);
     }
     if (!isValidHttpsUrl(manifest.homepage)) {
@@ -998,6 +1076,13 @@ async function loadExtension(rootDir, folderName, options = {}) {
       fail(`${folderName}: contributes.commands requires contributes.code`);
     }
     validateCommands(manifest.id, commands);
+  }
+
+  for (const [kind, validate] of [["decorations", validateDecorations], ["settings", validateSettings]]) {
+    const value = manifest.contributes[kind];
+    if (value === undefined) continue;
+    if (code === undefined) fail(`${folderName}: contributes.${kind} requires contributes.code`);
+    validate(manifest.id, value);
   }
 
   if (

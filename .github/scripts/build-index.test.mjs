@@ -492,6 +492,60 @@ describe("build-index code extensions", () => {
   });
 });
 
+describe("build-index reviewed extensions with code", () => {
+  const setting = { id: "a", title: "A", type: "boolean", default: true };
+  const manifest = {
+    id: "indent-rainbow",
+    name: "Indent Rainbow",
+    version: "1.0.0",
+    homepage: "https://github.com/Baton-IDE/extensions",
+    contributes: { code: { api: 1, main: "main.js" }, decorations: [{ id: "indent", title: "Indentation" }], settings: [setting] },
+  };
+
+  /** Checks a registry with only this extension, without ALLOW_CODE. */
+  const check = (changes, contributes) =>
+    withTempDir(async (root) => {
+      const whole = { ...manifest, ...changes, contributes: { ...manifest.contributes, ...contributes } };
+      await writeJson(path.join(root, whole.id, "extension.json"), whole);
+      await writeFile(path.join(root, whole.id, "main.js"), "// Nothing yet.\n");
+      return (await buildIndex(root, { check: true, allowCode: false })).extensions[0];
+    });
+
+  it("takes those on the list and refuses all others", async () => {
+    assert.deepEqual((await check()).kinds, ["code", "decorations", "settings"]);
+    await assert.rejects(() => check({ id: "other" }), /aren't open for submission yet/);
+  });
+
+  it("checks decorations and settings as the app does", async () => {
+    const options = [{ value: "x", label: "X" }];
+    for (const one of [
+      { type: "number", default: 5, min: 1, max: 5 },
+      { type: "string" },
+      { type: "select", default: "x", options },
+      { type: "color", default: "#ff000080" },
+    ]) {
+      await check({}, { settings: [{ id: "a", title: "A", ...one }] });
+    }
+    for (const wrong of [
+      [setting, setting],
+      [{ ...setting, id: "a/b" }],
+      [{ ...setting, title: "" }],
+      [{ ...setting, default: "yes" }],
+      [{ ...setting, type: "date" }],
+      [{ ...setting, type: "number", default: 9, max: 8 }],
+      [{ ...setting, type: "number", default: 9, min: null }],
+      [{ ...setting, type: "select", default: "y", options }],
+      [{ ...setting, type: "color", default: "red" }],
+    ]) {
+      await assert.rejects(() => check({}, { settings: wrong }), /contributes\.settings/, JSON.stringify(wrong));
+    }
+    for (const wrong of [{}, [{ id: "a" }], Array(2).fill({ id: "a", title: "A" })]) {
+      await assert.rejects(() => check({}, { decorations: wrong }), /contributes\.decorations/, JSON.stringify(wrong));
+    }
+    await assert.rejects(() => check({}, { code: undefined }), /requires contributes\.code/);
+  });
+});
+
 describe("build-index repository scanning and --check", () => {
   it("skips dotfiles, node_modules, and regular files; --check validates without writing index.json", async () => {
     await withTempDir(async (root) => {

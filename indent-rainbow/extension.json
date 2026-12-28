@@ -1,0 +1,28 @@
+{
+  "id": "indent-rainbow",
+  "name": "Indent Rainbow",
+  "version": "1.0.0",
+  "description": "Colors each level of indentation, so you can see at a glance how deep a line is.",
+  "publisher": "baton",
+  "license": "Apache-2.0",
+  "author": "Baton",
+  "homepage": "https://github.com/Baton-IDE/extensions",
+  "baton": "0.3.6",
+  "contributes": {
+    "code": {
+      "api": 1,
+      "main": "main.js",
+      "permissions": { "editor.active": true, "files.read": ["**"] }
+    },
+    "decorations": [{ "id": "indent", "title": "Indentation colors" }],
+    "commands": [{ "id": "toggle", "title": "Indent Rainbow: Turn on or off" }],
+    "settings": [
+      { "id": "on", "title": "Color the indentation", "type": "boolean", "default": true },
+      { "id": "strength", "title": "Strength", "description": "How strong the colors are, in percent.", "type": "number", "default": 18, "min": 1, "max": 100 },
+      { "id": "color1", "title": "Level 1", "type": "color", "default": "#f5c400" },
+      { "id": "color2", "title": "Level 2", "type": "color", "default": "#4cc94c" },
+      { "id": "color3", "title": "Level 3", "type": "color", "default": "#e060e0" },
+      { "id": "color4", "title": "Level 4", "description": "Deeper levels start again with the first color.", "type": "color", "default": "#22bcd0" }
+    ]
+  }
+}

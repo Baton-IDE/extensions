@@ -1,12 +1,14 @@
-## 변경 내용
+<!-- 한국어로 적어도 괜찮아요. 안내: CONTRIBUTING.ko.md -->
 
-<!-- 추가하거나 수정한 확장과 변경 사항을 간단히 적어 주세요. -->
+## What changed
 
-## 체크리스트
+<!-- Which extensions did you add or change, and how? -->
 
-- [ ] `extension.json`의 `version`을 올렸어요 (신규 확장은 `1.0.0` 등 `x.y.z` 형식).
-- [ ] `node .github/scripts/build-index.mjs --check`가 오류 없이 통과했어요.
-- [ ] 로컬에서 `index.json`을 만들어 Baton(`설정 → 확장 → 레지스트리 URL`)에서 직접 동작을 확인했어요.
-- [ ] `index.json`은 PR에 포함하지 않았어요 (`main` 병합 후 자동으로 갱신돼요).
-- [ ] `license`, `author`, `homepage`를 정확히 적었고, 허가받지 않은 상표나 로고가 없어요.
-- [ ] (언어 서버 확장) 다운로드·패키지 버전과 해시가 고정되어 있고, 해당 프로젝트의 공식 릴리스만 사용해요.
+## Checklist
+
+- [ ] I raised `version` in `extension.json` (new extensions start with an `x.y.z` version such as `1.0.0`).
+- [ ] `node .github/scripts/build-index.mjs --check` passes.
+- [ ] I built `index.json` locally and tried the extension in Baton (**Settings → Extensions → Registry URL**).
+- [ ] `index.json` isn't part of this pull request (it is updated automatically on `main`).
+- [ ] `license`, `author` and `homepage` are right, and there are no trademarks or logos used without permission.
+- [ ] (Language servers) Downloads and packages have pinned versions and hashes, and come only from the project's official releases.

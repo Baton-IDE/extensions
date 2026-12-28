@@ -1,89 +1,91 @@
-# 확장 기여 가이드
+# Contributing extensions
 
-Baton 확장 레지스트리에 테마, 파일 아이콘, 언어 서버, 언어 팩 확장을 추가하거나 수정하는 방법을 안내해요.
-현재 레지스트리는 **데이터 전용 확장**과 **외부 언어 서버(LSP) 정의**만 받아요.
-코드를 실행하는 확장(`contributes.code`)은 아직 외부 등록을 받지 않아요. 지금 있는 것은 Baton 팀이 직접 확인해서 올린 확장이에요.
+**English** · [한국어](CONTRIBUTING.ko.md)
 
-## 폴더 구조
+How to add or change themes, file icons, language servers and language packs in the Baton extension registry.
+The registry takes **extensions that are only data** and **definitions of external language servers (LSP)**.
+Extensions that run code (`contributes.code`) can't be submitted yet; the ones here were reviewed and added by the Baton team. You can still make one and load it from a folder: see the [extension guide](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.md).
+
+## Folder structure
 
 ```text
 <id>/
-  extension.json    매니페스트 (폴더 이름은 manifest.id와 같아야 해요)
-  <기타 파일>        아이콘 JSON, LICENSE 등 (index.json에 SHA-256과 크기가 기록돼요)
-index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
+  extension.json    The manifest (the folder has the same name as its id)
+  <other files>     Icon JSON, LICENSE and so on (index.json lists their SHA-256 and size)
+index.json          Generated index (leave it out of your pull request)
 ```
 
-- 일반 파일과 폴더만 넣을 수 있어요(심볼릭 링크 불가).
-- 모든 파일은 최대 **1 MB**예요.
-- 줄바꿈은 `.gitattributes`에 따라 모든 파일에서 **LF**를 사용해요(SHA-256과 파일 크기가 바이트 단위로 일치해야 해요).
+- Only regular files and folders; no symbolic links.
+- Each file can be at most **1 MB**.
+- All files use **LF** line endings, as set in `.gitattributes`: the SHA-256 and the size have to match byte for byte.
 
-## 매니페스트 (`extension.json`)
+## Manifest (`extension.json`)
 
-| 필드 | 필수 | 설명 |
+| Field | Required | Description |
 | --- | :---: | --- |
-| `id` | O | `[a-z0-9-]+` 형식의 고유 ID. 폴더 이름과 같아야 해요. (`theme-<이름>`, `icons-<이름>`, `lsp-<이름>`, `locale-<언어>` 권장) |
-| `name` | O | 표시 이름. |
-| `version` | O | `x.y.z` 형식의 시맨틱 버전. **확장을 수정할 때마다 반드시 올려야 해요.** |
-| `description` | - | 짧은 설명. |
-| `publisher` | - | 게시자 ID (예: `baton`). |
-| `baton` | - | 최소 Baton 버전 (예: `"0.3.3"`). |
-| `license` | - | 원본 작업의 SPDX 라이선스 ID (예: `"MIT"`). |
-| `author` | - | 원본 제작자 또는 프로젝트. |
-| `homepage` | - | 원본 프로젝트 페이지 URL. |
-| `contributes` | O | 확장 기여 목록 객체. `themes`, `fileIcons`, `languageServers`, `translations` 중 하나 이상을 비어 있지 않은 배열로 포함해야 해요. |
+| `id` | Yes | Unique id of the form `[a-z0-9-]+`, the same as the folder name. We suggest `theme-<name>`, `icons-<name>`, `lsp-<name>` and `locale-<language>`. |
+| `name` | Yes | Name to show. |
+| `version` | Yes | Semantic version, `x.y.z`. **Raise it with every change to the extension.** |
+| `description` | - | Short description, in English. |
+| `publisher` | - | Id of the publisher, such as `baton`. |
+| `baton` | - | The oldest Baton version it works with, such as `"0.3.3"`. |
+| `license` | - | SPDX id of the original work's license, such as `"MIT"`. |
+| `author` | - | Who made the original work: a person or a project. |
+| `homepage` | - | URL of the original project's page. |
+| `contributes` | Yes | Object with what the extension adds: at least one of `themes`, `fileIcons`, `languageServers` and `translations`, each a non-empty array. |
 
-> `contributes.languages`는 Baton 0.2 호환을 위한 구형 종류예요. 기존 확장의 호환용으로만 남아 있으며, 새로운 확장에서는 받지 않아요.
+> `contributes.languages` is an old kind for Baton 0.2. It only remains for the extensions that already use it; new ones aren't accepted.
 
-## 테마 (`contributes.themes`)
+## Themes (`contributes.themes`)
 
-배열의 각 항목은 테마 하나를 정의해요.
+Each entry of the array is one theme.
 
-| 필드 | 필수 | 설명 |
+| Field | Required | Description |
 | --- | :---: | --- |
-| `id` | O | `[a-z0-9-]+`, 확장 안에서 고유 (예: `mocha`). |
-| `name` | O | 표시 이름 (예: `Catppuccin Mocha`). |
-| `type` | O | `"light"` 또는 `"dark"`. 빠진 색상은 해당 타입의 Baton 기본 테마 값으로 대체돼요. |
-| `colors` | O | 앱 UI 색상 토큰 객체. |
-| `syntax` | - | 편집기 문법 강조 색상 객체. |
-| `terminal` | - | 터미널 ANSI 및 기본 색상 객체. |
+| `id` | Yes | `[a-z0-9-]+`, unique within the extension (such as `mocha`). |
+| `name` | Yes | Name to show (such as `Catppuccin Mocha`). |
+| `type` | Yes | `"light"` or `"dark"`. Colors you leave out come from Baton's default theme of that type. |
+| `colors` | Yes | Object with the colors of the app. |
+| `syntax` | - | Object with the colors of code in the editor. |
+| `terminal` | - | Object with the terminal's ANSI and basic colors. |
 
-### 색상 값과 키
+### Color values and keys
 
-- 허용 형식: `#rrggbb`, `#rrggbbaa`, `rgb(r g b / NN%)` (공백으로 구분된 RGB와 `%` 투명도 필수).
-  - 예: `hover`는 `rgb(... / 6%)`, `accent-soft` 같은 보조 토큰은 `rgb(... / 14%)`를 권장해요.
-- 허용 키:
+- Formats: `#rrggbb`, `#rrggbbaa` and `rgb(r g b / NN%)` (RGB separated by spaces; the opacity in `%` is required).
+  - We suggest `rgb(... / 6%)` for `hover`, for example, and `rgb(... / 14%)` for supporting colors such as `accent-soft`.
+- Keys:
   - `colors`: `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `hover`, `border`, `text`, `text-2`, `muted`, `accent`, `accent-soft`, `on-accent`, `brand`, `brand-soft`, `danger`, `danger-soft`, `ok`, `warn`, `add-bg`, `del-bg`, `code-bg`
   - `syntax`: `keyword`, `string`, `comment`, `number`, `type`, `func`, `var`, `prop`, `op`, `tag`, `heading`
   - `terminal`: `background`, `foreground`, `cursor`, `selection`, `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `brightBlack`, `brightRed`, `brightGreen`, `brightYellow`, `brightBlue`, `brightMagenta`, `brightCyan`, `brightWhite`
-- 기존 팔레트를 옮긴 경우 `license`, `author`, `homepage`로 원작자를 표기해 주세요.
-  MIT나 Apache-2.0처럼 고지를 요구하는 라이선스면 원본 `LICENSE` 파일도 확장 폴더에 넣어 주세요(원본에 `NOTICE`가 있으면 함께). 라이선스가 없거나 재배포를 허락하지 않는 작업은 받을 수 없어요.
+- If you ported an existing palette, credit its makers with `license`, `author` and `homepage`.
+  If its license requires a notice, as MIT and Apache-2.0 do, also put the original `LICENSE` file into the extension's folder, along with `NOTICE` if there is one. We can't take work that has no license or doesn't allow redistribution.
 
-## 파일 아이콘 (`contributes.fileIcons`)
+## File icons (`contributes.fileIcons`)
 
-배열의 각 항목은 파일 아이콘 테마 하나를 정의해요.
+Each entry of the array is one file icon theme.
 
-| 필드 | 필수 | 설명 |
+| Field | Required | Description |
 | --- | :---: | --- |
-| `id` | O | `[a-z0-9-]+` (최대 64자), 확장 안에서 고유 (예: `material`). |
-| `name` | O | 표시 이름 (예: `Material Icons`). |
-| `path` | O | 확장 폴더 안 단일 JSON 파일의 상대 경로 (예: `icons.json`, 최대 1 MB). |
+| `id` | Yes | `[a-z0-9-]+` (at most 64 characters), unique within the extension (such as `material`). |
+| `name` | Yes | Name to show (such as `Material Icons`). |
+| `path` | Yes | Relative path of a single JSON file in the extension's folder (such as `icons.json`, at most 1 MB). |
 
-지정한 JSON 파일은 모든 인라인 SVG와 이름/확장자 매핑을 함께 담아요.
+That JSON file has all icons as inline SVG, and which names and endings they are for.
 
 ```json
 {
-  "icons": { "<이름>": "<svg ...>...</svg>" },
-  "file": "<이름>",
-  "folder": "<이름>",
-  "folderOpen": "<이름>",
-  "fileNames": { "cargo.toml": "<이름>" },
-  "fileExtensions": { "rs": "<이름>", "d.ts": "<이름>" },
-  "folderNames": { "src": "<이름>" },
-  "folderNamesOpen": { "src": "<이름>" },
+  "icons": { "<name>": "<svg ...>...</svg>" },
+  "file": "<name>",
+  "folder": "<name>",
+  "folderOpen": "<name>",
+  "fileNames": { "cargo.toml": "<name>" },
+  "fileExtensions": { "rs": "<name>", "d.ts": "<name>" },
+  "folderNames": { "src": "<name>" },
+  "folderNamesOpen": { "src": "<name>" },
   "light": {
-    "file": "<이름>",
-    "folder": "<이름>",
-    "folderOpen": "<이름>",
+    "file": "<name>",
+    "folder": "<name>",
+    "folderOpen": "<name>",
     "fileNames": {},
     "fileExtensions": {},
     "folderNames": {},
@@ -92,96 +94,96 @@ index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
 }
 ```
 
-- 모든 매핑 키는 소문자여야 하고, `fileExtensions`는 앞의 `.`을 빼고 적어요(`"rs"`, `"d.ts"`).
-- 파일 탐색 순서: `fileNames` 정확 일치 → 가장 긴 `fileExtensions`(`d.ts`가 `ts`보다 우선) → `file`. 폴더는 `folderNamesOpen`/`folderNames` → `folderOpen`/`folder`. 라이트 테마에서는 `light` 항목이 기본값을 덮어써요.
-- 모든 SVG는 **64 KB 이하**여야 하며 `<svg>` 요소를 포함해야 해요. `<script`, `<image`, `<foreignObject`, `<!DOCTYPE`, `<!ENTITY`, `@import`, 프래그먼트(`#...`)가 아닌 `url(...)`, 프래그먼트가 아닌 `href`/`xlink:href`는 금지돼요.
+- All keys are in lower case, and `fileExtensions` are written without the leading `.` (`"rs"`, `"d.ts"`).
+- For files, Baton looks for an exact match in `fileNames`, then the longest ending in `fileExtensions` (`d.ts` before `ts`), then uses `file`. For folders it looks in `folderNamesOpen`/`folderNames`, then uses `folderOpen`/`folder`. With a light theme, what is in `light` replaces the rest.
+- Each SVG can be at most **64 KB** and must have an `<svg>` element. Not allowed: `<script`, `<image`, `<foreignObject`, `<!DOCTYPE`, `<!ENTITY`, `@import`, and any `url(...)`, `href` or `xlink:href` that isn't a fragment (`#...`).
 
-## 언어 서버 (`contributes.languageServers`)
+## Language servers (`contributes.languageServers`)
 
-외부 LSP 서버 정의를 담는 배열이에요. Baton은 사용자가 명시적으로 설치를 누를 때만 서버를 내려받거나 설치해요.
+An array of definitions of external LSP servers. Baton only downloads or installs a server when the user chooses to.
 
-| 필드 | 필수 | 설명 |
+| Field | Required | Description |
 | --- | :---: | --- |
-| `id` | O | `[a-z0-9-]+` (최대 64자), 확장 안에서 고유 (예: `rust-analyzer`). |
-| `name` | O | 표시 이름 (예: `rust-analyzer`). |
-| `languages` | O | 비어 있지 않은 `{ id, extensions?, filenames? }` 배열. `id`는 LSP `languageId` (`[a-z0-9._+-]+`, 최대 64자, 예: `go.mod`), `extensions`는 `.`으로 시작하며 각 항목에 `extensions` 또는 `filenames` 중 하나 이상이 필요해요. |
-| `rootMarkers` | - | 프로젝트 루트를 판별하는 파일 이름 배열 (예: `["Cargo.toml"]`). |
-| `command` | O | `{ program, args? }`. `program`은 경로 구분자(`/`, `\`)나 선행 `-`가 없는 실행 파일 이름(최대 128자)으로, Baton 자체 설치본이 없을 때 `PATH`에서 찾아요. |
-| `install` | - | `download`, `npm`, `go` 중 **정확히 하나**를 담은 객체. 생략하면 `PATH`에 이미 있는 프로그램만 사용해요. |
-| `initializationOptions` | - | LSP `initializationOptions`로 전달할 JSON 값. |
-| `settings` | - | `workspace/configuration` 요청에 섹션별로 응답할 JSON 객체. |
-| `snippets` | - | 불리언. `true`면 서버에 스니펫 지원을 알려요(스니펫은 일반 텍스트로 삽입돼요). |
+| `id` | Yes | `[a-z0-9-]+` (at most 64 characters), unique within the extension (such as `rust-analyzer`). |
+| `name` | Yes | Name to show (such as `rust-analyzer`). |
+| `languages` | Yes | Non-empty array of `{ id, extensions?, filenames? }`. `id` is the LSP `languageId` (`[a-z0-9._+-]+`, at most 64 characters, such as `go.mod`); `extensions` start with `.`; each entry needs `extensions`, `filenames` or both. |
+| `rootMarkers` | - | Array of file names that mark the root of a project (such as `["Cargo.toml"]`). |
+| `command` | Yes | `{ program, args? }`. `program` is the name of an executable (at most 128 characters) without path separators (`/`, `\`) or a leading `-`. Baton looks for it on `PATH` when it has no copy of its own. |
+| `install` | - | Object with **exactly one** of `download`, `npm` and `go`. Without it, only a program that is already on `PATH` is used. |
+| `initializationOptions` | - | JSON value to pass as LSP `initializationOptions`. |
+| `settings` | - | JSON object that answers `workspace/configuration` requests, by section. |
+| `snippets` | - | Boolean. `true` tells the server that snippets are supported (they are inserted as plain text). |
 
-### `install` 버전 고정(pinning) 규칙
+### Pinning versions in `install`
 
-Baton이 실행 전 아티팩트를 검증하거나 동일하게 재현할 수 있도록 모든 설치 출처는 정확한 버전과 해시로 고정해야 해요.
+Every source is pinned to an exact version, and downloads to a hash, so that Baton can check what it runs or get the same thing again.
 
 - **`download`**: `{ "download": { "version": "…", "targets": { "<platform>": { "url", "sha256", "size", "archive", "bin", "args"? } } } }`
-  - `version`: 공백·제어문자가 없는 비어 있지 않은 문자열 (최대 64자).
-  - 허용 `<platform>`: `macos-aarch64`, `macos-x86_64`, `linux-x86_64`, `linux-aarch64`, `windows-x86_64`.
-  - `url`: `https://` URL (해당 프로젝트의 공식 릴리스만 허용).
-  - `sha256`: 소문자 64자 16진수 해시.
-  - `size`: 정확한 바이트 길이 (양의 정수, 최대 500 MB). 압축 해제 전에 `sha256`과 함께 검증해요.
-  - `archive`: `none`, `gz`, `tarGz`, `zip` 중 하나.
-  - `bin`: 아카이브 안의 상대 경로(`none`/`gz`는 저장될 실행 파일 이름).
-  - `args` (선택): 문자열 배열 (최대 64개, 항목당 최대 1024바이트, NUL 불가). 비어 있지 않으면 Baton이 내려받은 사본을 실행할 때 `command.args` 대신 사용해요(`PATH` 실행본은 `command.args` 유지). `{dir}`은 서버 설치 폴더, `{cache}`는 프로젝트별 쓰기 가능 캐시 폴더로 치환돼요.
-- **`npm`**: `{ "npm": { "packages": { "<패키지>": "<x.y.z>" }, "bin": "<실행파일>" } }`
-  - 정확한 `x.y.z`(선택적 `-prerelease`) 버전만 허용해요. 범위(`^`, `~`, `*`)와 dist-tag(`latest`)는 거절돼요.
-  - Baton은 자체 데이터 폴더에 `npm install --ignore-scripts --no-audit --no-fund --omit=dev`로 설치하고 해석된 JS 파일을 `node`로 실행해요.
-- **`go`**: `{ "go": { "module": "<모듈>", "version": "v<x.y.z>", "bin": "<실행파일>" } }`
-  - `v`로 시작하는 정확한 버전(선택적 `-prerelease`, `+incompatible`)만 허용해요(`latest` 불가). Baton이 자체 `GOBIN`으로 `go install <module>@<version>`을 실행해요.
+  - `version`: non-empty string without spaces or control characters (at most 64 characters).
+  - `<platform>`: `macos-aarch64`, `macos-x86_64`, `linux-x86_64`, `linux-aarch64` or `windows-x86_64`.
+  - `url`: an `https://` URL (only official releases of the project).
+  - `sha256`: the hash, 64 hexadecimal digits in lower case.
+  - `size`: the exact number of bytes (a positive integer, at most 500 MB). Checked together with `sha256` before anything is unpacked.
+  - `archive`: `none`, `gz`, `tarGz` or `zip`.
+  - `bin`: relative path in the archive (for `none` and `gz`, the name to save the executable as).
+  - `args` (optional): array of strings (at most 64, each up to 1024 bytes, without NUL). If it isn't empty, Baton uses it instead of `command.args` for the downloaded copy; one from `PATH` still gets `command.args`. `{dir}` stands for the server's folder, and `{cache}` for a writable cache folder of the project.
+- **`npm`**: `{ "npm": { "packages": { "<package>": "<x.y.z>" }, "bin": "<executable>" } }`
+  - Only exact versions, `x.y.z` with an optional `-prerelease`. Ranges (`^`, `~`, `*`) and dist-tags (`latest`) are refused.
+  - Baton installs into its own data folder with `npm install --ignore-scripts --no-audit --no-fund --omit=dev`, and runs the resulting JS file with `node`.
+- **`go`**: `{ "go": { "module": "<module>", "version": "v<x.y.z>", "bin": "<executable>" } }`
+  - Only exact versions that start with `v`, with an optional `-prerelease` or `+incompatible` (no `latest`). Baton runs `go install <module>@<version>` with a `GOBIN` of its own.
 
-## 언어 팩 (`contributes.translations`)
+## Language packs (`contributes.translations`)
 
-Baton의 화면 글자를 다른 언어로 바꿔요. 코드에 있는 영어가 열쇠이고, 팩에 없는 문장은 영어로 나와요.
-배열의 각 항목은 언어 하나예요. `locale-ko` 폴더를 참고하세요.
+These translate Baton itself. The English text in the code is the key, and anything a pack lacks is shown in English.
+Each entry of the array is one language. See the `locale-ko` folder for an example.
 
-| 필드 | 필수 | 설명 |
+| Field | Required | Description |
 | --- | :---: | --- |
-| `language` | O | 언어 태그 (예: `ja`, `pt-BR`, `zh-Hant`). `en`은 쓸 수 없어요. |
-| `name` | O | 그 언어로 적은 언어 이름 (예: `日本語`). |
-| `path` | O | 번역 JSON 파일의 상대 경로 (예: `ja.json`, 최대 1 MB). |
-| `offer`, `accept`, `dismiss` | - | 시스템 언어가 같은 사람에게 한 번 보여주는 제안 문구와 두 버튼 글자. 그 언어로 적고, 셋을 함께 넣어야 해요(각 200자까지). |
+| `language` | Yes | Language tag (such as `ja`, `pt-BR`, `zh-Hant`). `en` can't be used. |
+| `name` | Yes | The language's name in that language (such as `日本語`). |
+| `path` | Yes | Relative path of the JSON file with the translations (such as `ja.json`, at most 1 MB). |
+| `offer`, `accept`, `dismiss` | - | An offer shown once to people whose system uses the language, and the words on its two buttons. Written in that language, all three together (at most 200 characters each). |
 
-1. Baton 저장소의 [`native/locales/en.json`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/en.json)을 `<언어>.json`으로 복사하고 `language`를 바꿔요.
-2. **값만** 번역해요. 열쇠(영어)와 `{name}` 같은 자리표시자는 그대로 둬요. 개수에 따라 달라지는 문장은 `one`, `few`, `many`, `other` 중 그 언어에 있는 형태로 적어요(`other`는 필수).
-3. `extension|…` 열쇠로 이 저장소의 확장 설명도 번역할 수 있어요(선택).
+1. Copy [`native/locales/en.json`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/en.json) from the Baton repository to `<language>.json` and change `language`.
+2. Translate **only the values**. Leave the keys (the English) and placeholders such as `{name}` as they are. Texts that depend on a number are written in the forms your language has, out of `zero`, `one`, `two`, `few`, `many` and `other` (`other` is required).
+3. With keys of the form `extension|…` you can also translate the descriptions and settings of extensions in this repository (optional).
 
-자세한 규칙은 Baton 저장소의 [`native/locales/README.md`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/README.md)에 있어요.
-이미 있는 언어의 표현을 고치는 PR도 환영해요. 이때도 `version`을 올려 주세요.
+The full rules are in [`native/locales/README.md`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/README.md) in the Baton repository.
+Pull requests that improve the wording of an existing language are welcome too. Raise `version` for those as well.
 
-## 로컬에서 검증하고 시험하기
+## Checking and trying it locally
 
-Node.js 22 이상만 있으면 별도 패키지 설치 없이 검증할 수 있어요.
+All you need is Node.js 22 or later; there are no packages to install.
 
-1. **형식 검증** (`index.json`을 수정하지 않아요):
+1. **Check the format** (doesn't change `index.json`):
    ```bash
    node .github/scripts/build-index.mjs --check
    ```
-2. **검증 스크립트 테스트**:
+2. **Test the scripts**:
    ```bash
    node --test ".github/scripts/*.test.mjs"
    ```
-3. **Baton에서 직접 시험하기**:
-   - 먼저 로컬 `index.json`을 생성해요:
+3. **Try it in Baton**:
+   - Build a local `index.json` first:
      ```bash
      node .github/scripts/build-index.mjs
      ```
-   - Baton을 열고 **설정 → 확장 → 레지스트리 URL**에 로컬 `index.json` 파일의 전체 경로를 입력한 뒤 **적용**을 눌러요.
-   - **확장** 탭에서 설치·동작을 확인해요.
+   - In Baton, enter the full path of that `index.json` under **Settings → Extensions → Registry URL** and choose **Apply**.
+   - Install your extension from the **Extensions** view and see that it works.
+   - Choose **Reset to default** when you're done.
 
-## Pull Request 규칙
+## Pull requests
 
-- **버전 올리기**: 확장을 수정할 때마다 `extension.json`의 `version`을 올려야 해요.
-- **`index.json` 제외**: `index.json`은 PR에 포함하지 마세요. PR이 `main`에 병합되면 GitHub Actions가 자동으로 `index.json`을 갱신해요(PR 간 충돌을 막기 위함이에요). 로컬 시험을 위해 생성한 `index.json`은 커밋 전에 되돌려 주세요.
+- **Raise the version**: every change to an extension needs a higher `version` in its `extension.json`.
+- **Leave out `index.json`**: GitHub Actions updates it once your pull request is merged into `main`, which avoids conflicts between pull requests. Undo the one you built for trying it locally before you commit.
+- You can write in English or Korean.
 
-## 거절되는 경우
+## What we don't accept
 
-다음에 해당하는 PR은 병합하지 않아요.
-
-- **압축·난독화(minified)된 코드**
-- **허가받지 않은 상표·로고 사용**
-- **버전이나 해시가 고정되지 않은 다운로드·패키지** (`latest`, `^`, `~` 등)
-- **해당 프로젝트의 공식 릴리스가 아닌 곳에서의 다운로드** (개인 미러, 재배포 링크 등)
-- **코드 확장(`contributes.code`)** — 아직 외부 등록을 받지 않으며, 준비가 끝나면 별도로 열릴 예정이에요. 이미 있는 코드 확장의 수정은 Baton 팀이 코드를 읽고 확인한 뒤에만 병합해요.
-- **구형 `languages` 종류의 신규 확장**
+- **Minified or obfuscated code**
+- **Trademarks or logos used without permission**
+- **Downloads or packages without a pinned version or hash** (`latest`, `^`, `~` and so on)
+- **Downloads from anywhere but the project's official releases** (personal mirrors, re-uploads and so on)
+- **Extensions with code (`contributes.code`)**: not open for submission yet; we'll announce it when they are. Changes to the ones already here are only merged after the Baton team has read and tried the code.
+- **New extensions of the old kind `languages`**

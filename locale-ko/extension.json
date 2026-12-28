@@ -1,7 +1,7 @@
 {
   "id": "locale-ko",
   "name": "한국어",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Korean language pack for Baton",
   "publisher": "baton",
   "baton": "0.3.5",

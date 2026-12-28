@@ -41,7 +41,7 @@
     {
       "id": "indent-rainbow",
       "name": "Indent Rainbow",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Colors each level of indentation, so you can see at a glance how deep a line is.",
       "publisher": "baton",
       "baton": "0.3.6",
@@ -67,8 +67,8 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "33fb67304e8385c0fd5ba78d7a26c77374b008fb7c8dca7252bc703e0d1d799e",
-          "size": 1319
+          "sha256": "02e10b997d78a48197655b84db0d6f44ba86e5f66d4f5fed540bbea910807fe0",
+          "size": 1324
         },
         {
           "path": "LICENSE",
@@ -383,7 +383,7 @@
     {
       "id": "locale-ko",
       "name": "한국어",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Korean language pack for Baton",
       "publisher": "baton",
       "baton": "0.3.5",
@@ -411,13 +411,13 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "7c2a74151b128617c04d9cc6cc2a7dddb7cc5e8209cbf39d465d11eddb89df84",
+          "sha256": "6f0f7220e8ae9c1aea831fb33b71e07a485a93d84b376525d1e94e5fd4b84cc7",
           "size": 555
         },
         {
           "path": "ko.json",
-          "sha256": "a37452a0febfb846c0066dcb5c5d1a978d3bfc62fab35ecb31ab5c71a98c2833",
-          "size": 169315
+          "sha256": "679d65d02ca55816ce5a4e67bf11612ab16c1725f11058152ee27b80eeb005ad",
+          "size": 169337
         }
       ]
     },

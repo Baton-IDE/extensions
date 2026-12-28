@@ -23,11 +23,8 @@ const ID_RE = /^[a-z0-9-]+$/;
 /** Matches `baton_ext::manifest::valid_id`: ASCII letters, digits, `.`, `-`, `_`, up to 64 chars. */
 const EXT_ITEM_ID_RE = /^[A-Za-z0-9._-]{1,64}$/;
 const CODE_API = 1;
-/**
- * The extensions with code that the maintainers have read and tried. All others are refused, since
- * extensions with code aren't open for submission yet. Only maintainers add to this list.
- */
-const REVIEWED_CODE = new Set(["indent-rainbow"]);
+/** A GitHub login. */
+const PUBLISHER_RE = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 const MAX_CODE_VIEWS = 16;
 const MAX_CODE_COMMANDS = 100;
 const MAX_CODE_DECORATIONS = 8;
@@ -949,10 +946,9 @@ export function keywordsFor(languages, themes, languageServers, fileIcons, views
   return keywords;
 }
 
-async function loadExtension(rootDir, folderName, options = {}) {
+async function loadExtension(rootDir, folderName) {
   const dir = path.join(rootDir, folderName);
   const manifestPath = path.join(dir, "extension.json");
-  const allowCode = options.allowCode ?? process.env.ALLOW_CODE === "1";
 
   let raw;
   try {
@@ -1053,8 +1049,11 @@ async function loadExtension(rootDir, folderName, options = {}) {
 
   const code = manifest.contributes.code;
   if (code !== undefined) {
-    if (!allowCode && !REVIEWED_CODE.has(manifest.id)) {
-      fail(`${folderName}: contributes.code is not allowed; extensions with code aren't open for submission yet`);
+    if (typeof manifest.publisher !== "string" || !PUBLISHER_RE.test(manifest.publisher)) {
+      fail(`${folderName}: contributes.code requires publisher to be a GitHub name`);
+    }
+    if (typeof manifest.license !== "string" || !manifest.license.trim()) {
+      fail(`${folderName}: contributes.code requires license, an SPDX id such as "MIT"`);
     }
     if (!isValidHttpsUrl(manifest.homepage)) {
       fail(`${folderName}: contributes.code requires homepage to be an https URL (the source repository)`);
@@ -1161,7 +1160,7 @@ export async function buildIndex(rootDir = ROOT, options = {}) {
 
   const extensions = [];
   for (const folder of folders) {
-    extensions.push(await loadExtension(rootDir, folder, options));
+    extensions.push(await loadExtension(rootDir, folder));
   }
   extensions.sort((a, b) => compareStrings(a.id, b.id));
 

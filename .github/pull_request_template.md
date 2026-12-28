@@ -12,3 +12,16 @@
 - [ ] `index.json` isn't part of this pull request (it is updated automatically on `main`).
 - [ ] `license`, `author` and `homepage` are right, and there are no trademarks or logos used without permission.
 - [ ] (Language servers) Downloads and packages have pinned versions and hashes, and come only from the project's official releases.
+
+<!-- Only for extensions with code. Delete the rest otherwise. -->
+
+## Extensions with code
+
+- [ ] I made this, or may share it, and `publisher` is my GitHub name.
+- [ ] The source is public at `homepage`, and nothing is minified.
+- [ ] Passwords and keys are only kept in `baton.secrets`.
+- [ ] The README says what is sent and where.
+
+Why it needs each permission:
+
+- `permission`: why

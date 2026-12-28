@@ -2,9 +2,8 @@
 
 [English](CONTRIBUTING.md) · **한국어**
 
-Baton 확장 레지스트리에 테마, 파일 아이콘, 언어 서버, 언어 팩 확장을 추가하거나 수정하는 방법을 안내해요.
-현재 레지스트리는 **데이터 전용 확장**과 **외부 언어 서버(LSP) 정의**만 받아요.
-코드를 실행하는 확장(`contributes.code`)은 아직 외부 등록을 받지 않아요. 지금 있는 것은 Baton 팀이 직접 확인해서 올린 확장이에요. 직접 만들어 폴더에서 불러와 쓰는 건 지금도 할 수 있어요. [확장 가이드](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.ko.md)를 참고하세요.
+Baton 확장 레지스트리에 확장을 추가하거나 수정하는 방법을 안내해요.
+테마, 파일 아이콘, 언어 서버, 언어 팩과 [코드 확장](#코드-확장-contributescode)을 받아요.
 
 ## 폴더 구조
 
@@ -27,12 +26,14 @@ index.json          자동 생성 인덱스 (PR에 포함하지 마세요)
 | `name` | O | 표시 이름. |
 | `version` | O | `x.y.z` 형식의 시맨틱 버전. **확장을 수정할 때마다 반드시 올려야 해요.** |
 | `description` | - | 짧은 설명 (영어). |
-| `publisher` | - | 게시자 ID (예: `baton`). |
+| `publisher` | 코드 | 내 GitHub 이름. PR을 올리는 계정과 같아야 해요. |
 | `baton` | - | 최소 Baton 버전 (예: `"0.3.3"`). |
-| `license` | - | 원본 작업의 SPDX 라이선스 ID (예: `"MIT"`). |
-| `author` | - | 원본 제작자 또는 프로젝트. |
-| `homepage` | - | 원본 프로젝트 페이지 URL. |
-| `contributes` | O | 확장 기여 목록 객체. `themes`, `fileIcons`, `languageServers`, `translations` 중 하나 이상을 비어 있지 않은 배열로 포함해야 해요. |
+| `license` | 코드 | SPDX 라이선스 ID (예: `"MIT"`). 옮겨 온 작업이면 원본의 라이선스예요. |
+| `author` | - | Baton에 보이는 제작자(사람이나 프로젝트). 옮겨 온 작업이면 원본 제작자예요. |
+| `homepage` | 코드 | 프로젝트 페이지 URL. 코드 확장은 공개된 소스 저장소의 `https://` 주소예요. |
+| `contributes` | O | 확장 기여 목록 객체. `themes`, `fileIcons`, `languageServers`, `translations` 중 하나 이상을 비어 있지 않은 배열로 포함하거나, `code`를 포함해야 해요. |
+
+필수 칸에 "코드"라고 적힌 필드는 코드 확장에만 필수예요.
 
 > `contributes.languages`는 Baton 0.2 호환을 위한 구형 종류예요. 기존 확장의 호환용으로만 남아 있으며, 새로운 확장에서는 받지 않아요.
 
@@ -152,6 +153,25 @@ Baton의 화면 글자를 다른 언어로 바꿔요. 코드에 있는 영어가
 자세한 규칙은 Baton 저장소의 [`native/locales/README.md`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/README.md)에 있어요.
 이미 있는 언어의 표현을 고치는 PR도 환영해요. 이때도 `version`을 올려 주세요.
 
+## 코드 확장 (`contributes.code`)
+
+JavaScript로 만들고 화면, 명령, 서버 연결 같은 기능을 더하는 확장이에요. 만드는 법은 [확장 가이드](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.ko.md)에 있고, [`indent-rainbow`](indent-rainbow)는 작은 예제예요.
+
+개발은 내 저장소에서 하고, Baton에서 그 폴더를 불러와 시험하세요. 다 만들면 Baton에 필요한 것만 이 저장소의 `<id>/`에 복사해요. `extension.json`, 시작 파일, `README.md`, `LICENSE`예요. `node_modules`, 테스트, 빌드 설정은 넣지 않아요.
+
+관리자가 코드를 모두 읽고 써본 뒤에 병합해요. 업데이트할 때도 매번 똑같이 확인해요. 지켜야 할 것은 이래요.
+
+- **읽을 수 있는 코드.** esbuild로 묶은 파일은 괜찮지만 압축(minify)하지 마세요. `homepage`에 적은 공개 저장소에 그 파일을 만든 소스가 있고, README에 빌드하는 법이 있어야 해요.
+- **꼭 필요한 권한만.** 왜 필요한지 PR에 하나씩 적어 주세요. `http`와 `socket`은 주소를 알면 주소를 적고, 데이터베이스 클라이언트처럼 사용자가 서버를 고르면 `"ask"`를 쓰세요. `files.read`와 `files.write`의 패턴은 될 수 있는 대로 좁게 적으세요.
+- **비밀번호와 키는 `baton.secrets`에만.** 저장소(storage), 설정, 기록, 파일에 남기지 마세요.
+- **사용자 모르게 보내지 않기.** 무엇을 어디로 보내는지 README에 적어 주세요. 추적, 광고, 숨은 기능은 안 돼요.
+- **실행 중에 다른 곳에서 코드를 받아 오지 않기.** 실행하는 코드는 모두 폴더 안에 있어야 해요.
+- **`baton`에 최소 Baton 버전 적기.** 확장 기능이 처음 나온 버전보다 새로운 것을 쓸 때 적어요.
+- **함께 묶은 패키지의 라이선스**도 `THIRD_PARTY_LICENSES` 같은 파일로 폴더에 넣어 주세요.
+
+업데이트하려면 `version`을 올려 PR을 다시 보내면 돼요. 새 권한을 요청하면 Baton이 사용자에게 다시 물어봐요.
+해로운 확장이거나 심각한 문제를 아무도 고치지 않으면 레지스트리에서 내려요.
+
 ## 로컬에서 검증하고 시험하기
 
 Node.js 22 이상만 있으면 별도 패키지 설치 없이 검증할 수 있어요.
@@ -177,6 +197,8 @@ Node.js 22 이상만 있으면 별도 패키지 설치 없이 검증할 수 있�
 
 - **버전 올리기**: 확장을 수정할 때마다 `extension.json`의 `version`을 올려야 해요.
 - **`index.json` 제외**: `index.json`은 PR에 포함하지 마세요. PR이 `main`에 병합되면 GitHub Actions가 자동으로 `index.json`을 갱신해요(PR 간 충돌을 막기 위함이에요). 로컬 시험을 위해 생성한 `index.json`은 커밋 전에 되돌려 주세요.
+- **내 이름으로 게시**: `publisher`에는 내 GitHub 이름을 적어요. 다른 사람의 확장을 고치는 PR도 괜찮고, 그때는 `publisher`를 그대로 두세요.
+- 검사는 자동으로 돌아요. 처음 보내는 PR은 관리자가 검사를 시작해 줘야 해요.
 - PR은 한국어나 영어로 적으면 돼요.
 
 ## 거절되는 경우
@@ -187,5 +209,5 @@ Node.js 22 이상만 있으면 별도 패키지 설치 없이 검증할 수 있�
 - **허가받지 않은 상표·로고 사용**
 - **버전이나 해시가 고정되지 않은 다운로드·패키지** (`latest`, `^`, `~` 등)
 - **해당 프로젝트의 공식 릴리스가 아닌 곳에서의 다운로드** (개인 미러, 재배포 링크 등)
-- **코드 확장(`contributes.code`)** — 아직 외부 등록을 받지 않으며, 준비가 끝나면 별도로 열릴 예정이에요. 이미 있는 코드 확장의 수정은 Baton 팀이 코드를 읽고 확인한 뒤에만 병합해요.
+- **[위 규칙](#코드-확장-contributescode)을 지키지 않은 코드 확장**
 - **구형 `languages` 종류의 신규 확장**

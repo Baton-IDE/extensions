@@ -398,13 +398,15 @@ describe("build-index code extensions", () => {
     );
   });
 
-  it("refuses contributes.code unless ALLOW_CODE=1, and enforces https homepage and readable JS", async () => {
+  it("wants a publisher, a license, an https homepage and readable JS for code", async () => {
     await withTempDir(async (root) => {
       const extDir = path.join(root, "todo-ext");
       const baseManifest = {
         id: "todo-ext",
         name: "TODO",
         version: "1.0.0",
+        publisher: "some-one",
+        license: "MIT",
         homepage: "https://github.com/example/todo-ext",
         contributes: {
           code: { api: 1, main: "main.js" },
@@ -414,109 +416,100 @@ describe("build-index code extensions", () => {
       await writeJson(path.join(extDir, "extension.json"), baseManifest);
       await writeFile(path.join(extDir, "main.js"), 'baton.commands.on("refresh", () => {});\n');
 
-      const prevAllowCode = process.env.ALLOW_CODE;
-      try {
-        delete process.env.ALLOW_CODE;
-        await assert.rejects(
-          () => buildIndex(root, { check: true }),
-          /todo-ext.*aren't open for submission yet/i,
-        );
+      const ok = await buildIndex(root, { check: true });
+      assert.equal(ok.extensions.length, 1);
+      assert.deepEqual(ok.extensions[0].kinds, ["code", "views"]);
 
-        process.env.ALLOW_CODE = "1";
-        const ok = await buildIndex(root, { check: true });
-        assert.equal(ok.extensions.length, 1);
-        assert.deepEqual(ok.extensions[0].kinds, ["code", "views"]);
-
-        // What it asks for is listed, so that the app can show it before the download.
-        assert.equal("permissions" in ok.extensions[0], false);
-        const withPermissions = (permissions) =>
-          writeJson(path.join(extDir, "extension.json"), {
-            ...baseManifest,
-            contributes: { ...baseManifest.contributes, code: { ...baseManifest.contributes.code, permissions } },
-          });
-        const permissions = {
-          "files.read": ["**/*.rs"],
-          "git.read": true,
-          server: true,
-          background: true,
-          ipc: ["discord"],
-          http: ["https://api.github.com", "https://*.a.b:*", "http://localhost:*", "http://[::1]:3000", "ask"],
-          socket: ["db.example.com:5432", "localhost:*", "*.example.com:5432", "[::1]:80", "ask"],
-          secrets: true,
-        };
-        await withPermissions(permissions);
-        const asking = await buildIndex(root, { check: true });
-        assert.deepEqual(asking.extensions[0].permissions, permissions);
-        for (const wrong of [
-          { socket: true },
-          ...[true, [], ["docker"], ["ask"]].map((ipc) => ({ ipc })),
-          { http: "ask" },
-          ...["a.b", "*:1", "*.com:1", "*.127.0.0.1:1", "A.b:1", "a.b:0", "a.b:01", "a.b:70000", "tcp://a.b:1", "a.b:1/", "::1:1", "127.1:1", "a.b:1:*"].map((one) => ({ socket: [one] })),
-          ...["*", "https://*", "https://*.com", "https://a.b/", "https://A.b", "https://a.b:443", "https://a.b:1:*", "https://u@a.b", "ftp://a.b", "https://*.127.0.0.1", "http://127.1"].map((one) => ({ http: [one] })),
-          { "git.read": "yes" },
-          { "files.read": [] },
-          { "files.read": ["../x"] },
-          { "files.write": ["/etc"] },
-          { "files.write": ["a\\b"] },
-        ]) {
-          await withPermissions(wrong);
-          await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*permission/i);
-        }
-
-        // Missing or non-https homepage is rejected.
-        const { homepage: _removed, ...noHomepage } = baseManifest;
-        await writeJson(path.join(extDir, "extension.json"), noHomepage);
-        await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*https/i);
-
-        await writeJson(path.join(extDir, "extension.json"), {
+      // What it asks for is listed, so that the app can show it before the download.
+      assert.equal("permissions" in ok.extensions[0], false);
+      const withPermissions = (permissions) =>
+        writeJson(path.join(extDir, "extension.json"), {
           ...baseManifest,
-          homepage: "http://example.com/todo-ext",
+          contributes: { ...baseManifest.contributes, code: { ...baseManifest.contributes.code, permissions } },
         });
-        await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*https/i);
-
-        // Restore valid manifest, then put minified JS in a helper file.
-        await writeJson(path.join(extDir, "extension.json"), baseManifest);
-        await writeFile(path.join(extDir, "helper.js"), `${"a".repeat(201)}\n`);
-        await assert.rejects(
-          () => buildIndex(root, { check: true }),
-          /todo-ext\/helper\.js.*minified code isn't accepted/i,
-        );
-      } finally {
-        if (prevAllowCode === undefined) {
-          delete process.env.ALLOW_CODE;
-        } else {
-          process.env.ALLOW_CODE = prevAllowCode;
-        }
+      const permissions = {
+        "files.read": ["**/*.rs"],
+        "git.read": true,
+        server: true,
+        background: true,
+        ipc: ["discord"],
+        http: ["https://api.github.com", "https://*.a.b:*", "http://localhost:*", "http://[::1]:3000", "ask"],
+        socket: ["db.example.com:5432", "localhost:*", "*.example.com:5432", "[::1]:80", "ask"],
+        secrets: true,
+      };
+      await withPermissions(permissions);
+      const asking = await buildIndex(root, { check: true });
+      assert.deepEqual(asking.extensions[0].permissions, permissions);
+      for (const wrong of [
+        { socket: true },
+        ...[true, [], ["docker"], ["ask"]].map((ipc) => ({ ipc })),
+        { http: "ask" },
+        ...["a.b", "*:1", "*.com:1", "*.127.0.0.1:1", "A.b:1", "a.b:0", "a.b:01", "a.b:70000", "tcp://a.b:1", "a.b:1/", "::1:1", "127.1:1", "a.b:1:*"].map((one) => ({ socket: [one] })),
+        ...["*", "https://*", "https://*.com", "https://a.b/", "https://A.b", "https://a.b:443", "https://a.b:1:*", "https://u@a.b", "ftp://a.b", "https://*.127.0.0.1", "http://127.1"].map((one) => ({ http: [one] })),
+        { "git.read": "yes" },
+        { "files.read": [] },
+        { "files.read": ["../x"] },
+        { "files.write": ["/etc"] },
+        { "files.write": ["a\\b"] },
+      ]) {
+        await withPermissions(wrong);
+        await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*permission/i);
       }
+
+      for (const [wrong, message] of [
+        [{ publisher: undefined }, /todo-ext.*publisher/],
+        [{ publisher: "Some One" }, /todo-ext.*publisher/],
+        [{ license: undefined }, /todo-ext.*license/],
+      ]) {
+        await writeJson(path.join(extDir, "extension.json"), { ...baseManifest, ...wrong });
+        await assert.rejects(() => buildIndex(root, { check: true }), message);
+      }
+
+      // Missing or non-https homepage is rejected.
+      const { homepage: _removed, ...noHomepage } = baseManifest;
+      await writeJson(path.join(extDir, "extension.json"), noHomepage);
+      await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*https/i);
+
+      await writeJson(path.join(extDir, "extension.json"), {
+        ...baseManifest,
+        homepage: "http://example.com/todo-ext",
+      });
+      await assert.rejects(() => buildIndex(root, { check: true }), /todo-ext.*https/i);
+
+      // Restore valid manifest, then put minified JS in a helper file.
+      await writeJson(path.join(extDir, "extension.json"), baseManifest);
+      await writeFile(path.join(extDir, "helper.js"), `${"a".repeat(201)}\n`);
+      await assert.rejects(
+        () => buildIndex(root, { check: true }),
+        /todo-ext\/helper\.js.*minified code isn't accepted/i,
+      );
     });
   });
 });
 
-describe("build-index reviewed extensions with code", () => {
+describe("build-index decorations and settings", () => {
   const setting = { id: "a", title: "A", type: "boolean", default: true };
   const manifest = {
     id: "indent-rainbow",
     name: "Indent Rainbow",
     version: "1.0.0",
+    publisher: "baton",
+    license: "Apache-2.0",
     homepage: "https://github.com/Baton-IDE/extensions",
     contributes: { code: { api: 1, main: "main.js" }, decorations: [{ id: "indent", title: "Indentation" }], settings: [setting] },
   };
 
-  /** Checks a registry with only this extension, without ALLOW_CODE. */
+  /** Checks a registry with only this extension. */
   const check = (changes, contributes) =>
     withTempDir(async (root) => {
       const whole = { ...manifest, ...changes, contributes: { ...manifest.contributes, ...contributes } };
       await writeJson(path.join(root, whole.id, "extension.json"), whole);
       await writeFile(path.join(root, whole.id, "main.js"), "// Nothing yet.\n");
-      return (await buildIndex(root, { check: true, allowCode: false })).extensions[0];
+      return (await buildIndex(root, { check: true })).extensions[0];
     });
 
-  it("takes those on the list and refuses all others", async () => {
+  it("checks them as the app does", async () => {
     assert.deepEqual((await check()).kinds, ["code", "decorations", "settings"]);
-    await assert.rejects(() => check({ id: "other" }), /aren't open for submission yet/);
-  });
-
-  it("checks decorations and settings as the app does", async () => {
     const options = [{ value: "x", label: "X" }];
     for (const one of [
       { type: "number", default: 5, min: 1, max: 5 },

@@ -17,13 +17,13 @@ Open **Extensions** in Baton's left side bar to search this registry, and to ins
 | `fileIcons` | 1 | File and folder icons in the file tree and tabs | `icons-material` |
 | `languageServers` | 11 | LSP servers for completion, errors and go to definition | `lsp-typescript`, `lsp-rust`, `lsp-python` |
 | `translations` | 1 | Language packs for the app itself | `locale-ko` |
-| `code` | 1 | Extensions in JavaScript that add features (only those reviewed by the Baton team for now) | `indent-rainbow` |
+| `code` | 1 | Extensions in JavaScript that add features | `indent-rainbow` |
 | `languages` | 13 | Syntax highlighting for Baton 0.2 (new ones aren't accepted) | `lang-go`, `lang-kotlin`, `lang-shell` |
 
 ## Making your own extension
 
 Extensions with code are written in JavaScript. The [extension guide](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.md) in the Baton repository covers how to write one, what it can do and which permissions it needs; [`indent-rainbow`](indent-rainbow) is a small working example.
-You can load your extension into Baton from a folder. The registry doesn't take extensions with code from others yet.
+Load it into Baton from its folder while you make it. To share it, open a pull request: [the rules for extensions with code](CONTRIBUTING.md#extensions-with-code-contributescode) say what we look at.
 
 Themes, file icons, language servers and language packs need no code: see below.
 

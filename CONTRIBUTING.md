@@ -2,9 +2,8 @@
 
 **English** · [한국어](CONTRIBUTING.ko.md)
 
-How to add or change themes, file icons, language servers and language packs in the Baton extension registry.
-The registry takes **extensions that are only data** and **definitions of external language servers (LSP)**.
-Extensions that run code (`contributes.code`) can't be submitted yet; the ones here were reviewed and added by the Baton team. You can still make one and load it from a folder: see the [extension guide](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.md).
+How to add or change extensions in the Baton extension registry.
+It takes themes, file icons, language servers, language packs and [extensions with code](#extensions-with-code-contributescode).
 
 ## Folder structure
 
@@ -27,12 +26,14 @@ index.json          Generated index (leave it out of your pull request)
 | `name` | Yes | Name to show. |
 | `version` | Yes | Semantic version, `x.y.z`. **Raise it with every change to the extension.** |
 | `description` | - | Short description, in English. |
-| `publisher` | - | Id of the publisher, such as `baton`. |
+| `publisher` | Code | Your GitHub name. It has to be the account that opens the pull request. |
 | `baton` | - | The oldest Baton version it works with, such as `"0.3.3"`. |
-| `license` | - | SPDX id of the original work's license, such as `"MIT"`. |
-| `author` | - | Who made the original work: a person or a project. |
-| `homepage` | - | URL of the original project's page. |
-| `contributes` | Yes | Object with what the extension adds: at least one of `themes`, `fileIcons`, `languageServers` and `translations`, each a non-empty array. |
+| `license` | Code | SPDX id of the license, such as `"MIT"`. For ported work, that of the original. |
+| `author` | - | Who made it, as shown in Baton: a person or a project. For ported work, who made the original. |
+| `homepage` | Code | URL of the project's page. For extensions with code, the `https://` address of the public source repository. |
+| `contributes` | Yes | Object with what the extension adds: at least one of `themes`, `fileIcons`, `languageServers` and `translations`, each a non-empty array, or `code`. |
+
+The fields marked "Code" are only required for extensions with code.
 
 > `contributes.languages` is an old kind for Baton 0.2. It only remains for the extensions that already use it; new ones aren't accepted.
 
@@ -152,6 +153,25 @@ Each entry of the array is one language. See the `locale-ko` folder for an examp
 The full rules are in [`native/locales/README.md`](https://github.com/Baton-IDE/Baton/blob/main/native/locales/README.md) in the Baton repository.
 Pull requests that improve the wording of an existing language are welcome too. Raise `version` for those as well.
 
+## Extensions with code (`contributes.code`)
+
+These are written in JavaScript and add features such as views, commands and connections to servers. The [extension guide](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.md) covers how to make one; [`indent-rainbow`](indent-rainbow) is a small example.
+
+Develop it in a repository of your own and load it into Baton from its folder. When it's ready, copy only what Baton needs into `<id>/` here: `extension.json`, the start file, `README.md` and `LICENSE`. No `node_modules`, tests or build settings.
+
+A maintainer reads all of the code and tries the extension before it is merged, and again for every update. It has to meet these rules:
+
+- **Readable code.** A bundle made with esbuild is fine, but don't minify it. The public repository in `homepage` has the source it was built from, and its README says how to build it.
+- **Only the permissions it needs**, each explained in the pull request. For `http` and `socket`, list the addresses if you know them; use `"ask"` if the user chooses the server, as in a database client. Ask for `files.read` and `files.write` with patterns as narrow as possible.
+- **Passwords and keys only in `baton.secrets`**, never in storage, settings, logs or files.
+- **Nothing sent without the user knowing.** Say in the README what is sent and where. No tracking, ads or hidden features.
+- **No code from elsewhere at run time.** Everything it runs is in the folder.
+- **The oldest Baton version it works with in `baton`**, if it uses something newer than the first version with extensions.
+- **The licenses of bundled packages** go into the folder too, such as in a `THIRD_PARTY_LICENSES` file.
+
+To update it, open another pull request with a higher `version`. If it asks for a new permission, Baton asks the user again.
+We remove an extension that turns out to be harmful, or that has a serious problem nobody fixes.
+
 ## Checking and trying it locally
 
 All you need is Node.js 22 or later; there are no packages to install.
@@ -177,6 +197,8 @@ All you need is Node.js 22 or later; there are no packages to install.
 
 - **Raise the version**: every change to an extension needs a higher `version` in its `extension.json`.
 - **Leave out `index.json`**: GitHub Actions updates it once your pull request is merged into `main`, which avoids conflicts between pull requests. Undo the one you built for trying it locally before you commit.
+- **Your own name**: `publisher` is your GitHub name. You can fix the extensions of others too, leaving `publisher` as it is.
+- Checks run by themselves. For a first pull request, a maintainer has to start them.
 - You can write in English or Korean.
 
 ## What we don't accept
@@ -185,5 +207,5 @@ All you need is Node.js 22 or later; there are no packages to install.
 - **Trademarks or logos used without permission**
 - **Downloads or packages without a pinned version or hash** (`latest`, `^`, `~` and so on)
 - **Downloads from anywhere but the project's official releases** (personal mirrors, re-uploads and so on)
-- **Extensions with code (`contributes.code`)**: not open for submission yet; we'll announce it when they are. Changes to the ones already here are only merged after the Baton team has read and tried the code.
+- **Extensions with code that don't meet [the rules above](#extensions-with-code-contributescode)**
 - **New extensions of the old kind `languages`**

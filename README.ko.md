@@ -17,13 +17,13 @@ Baton 왼쪽 사이드바의 **확장** 탭을 열면 이 레지스트리의 확
 | `fileIcons` | 1 | 파일 트리·탭의 파일/폴더 아이콘 | `icons-material` |
 | `languageServers` | 11 | 자동완성·진단·정의를 제공하는 LSP 서버 | `lsp-typescript`, `lsp-rust`, `lsp-python` |
 | `translations` | 1 | Baton 화면의 언어 팩 | `locale-ko` |
-| `code` | 1 | 편집기에 기능을 더하는 코드 확장 (아직 Baton 팀이 확인한 것만) | `indent-rainbow` |
+| `code` | 1 | 편집기에 기능을 더하는 코드 확장 | `indent-rainbow` |
 | `languages` | 13 | Baton 0.2 호환 문법 강조 (신규 등록 미지원) | `lang-go`, `lang-kotlin`, `lang-shell` |
 
 ## 확장 직접 만들기
 
 코드 확장은 JavaScript로 만들어요. 만드는 법, 할 수 있는 일, 필요한 권한은 Baton 저장소의 [확장 가이드](https://github.com/Baton-IDE/Baton/blob/main/native/crates/ext/GUIDE.ko.md)에 있고, [`indent-rainbow`](indent-rainbow)는 작은 실제 예제예요.
-만든 확장은 Baton에서 폴더로 불러와 쓸 수 있어요. 다른 사람이 만든 코드 확장은 아직 레지스트리에 등록받지 않아요.
+만드는 동안에는 Baton에서 폴더로 불러와 쓰세요. 다른 사람과 나누려면 PR을 보내 주세요. 무엇을 확인하는지는 [코드 확장 규칙](CONTRIBUTING.ko.md#코드-확장-contributescode)에 있어요.
 
 테마, 파일 아이콘, 언어 서버, 언어 팩은 코드 없이 만들 수 있어요. 아래를 참고하세요.
 

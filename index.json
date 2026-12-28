@@ -39,6 +39,50 @@
       ]
     },
     {
+      "id": "indent-rainbow",
+      "name": "Indent Rainbow",
+      "version": "1.0.0",
+      "description": "Colors each level of indentation, so you can see at a glance how deep a line is.",
+      "publisher": "baton",
+      "baton": "0.3.6",
+      "license": "Apache-2.0",
+      "author": "Baton",
+      "homepage": "https://github.com/Baton-IDE/extensions",
+      "kinds": [
+        "code",
+        "commands",
+        "decorations",
+        "settings"
+      ],
+      "permissions": {
+        "editor.active": true,
+        "files.read": [
+          "**"
+        ]
+      },
+      "keywords": [
+        "toggle",
+        "Indent Rainbow: Turn on or off"
+      ],
+      "files": [
+        {
+          "path": "extension.json",
+          "sha256": "33fb67304e8385c0fd5ba78d7a26c77374b008fb7c8dca7252bc703e0d1d799e",
+          "size": 1319
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "size": 10847
+        },
+        {
+          "path": "main.js",
+          "sha256": "cecfae46d415bb3e09f22ce578410319254bb692e5a995fd513d43c14be78adf",
+          "size": 1315
+        }
+      ]
+    },
+    {
       "id": "lang-c-cpp",
       "name": "C/C++",
       "version": "1.0.0",
@@ -339,7 +383,7 @@
     {
       "id": "locale-ko",
       "name": "한국어",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Korean language pack for Baton",
       "publisher": "baton",
       "baton": "0.3.5",
@@ -367,13 +411,13 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "569d772f49e644001458459fb297ce369ae493e7eb2ffc7f9933bebaa01395c9",
+          "sha256": "7c2a74151b128617c04d9cc6cc2a7dddb7cc5e8209cbf39d465d11eddb89df84",
           "size": 555
         },
         {
           "path": "ko.json",
-          "sha256": "a6f345fea5c6d4fed41f68e64da0c7d40a00135e75739db078f4a8d7c7bd5e55",
-          "size": 168616
+          "sha256": "a37452a0febfb846c0066dcb5c5d1a978d3bfc62fab35ecb31ab5c71a98c2833",
+          "size": 169315
         }
       ]
     },

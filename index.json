@@ -383,7 +383,7 @@
     {
       "id": "locale-ko",
       "name": "한국어",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "description": "Korean language pack for Baton",
       "publisher": "baton",
       "baton": "0.3.5",
@@ -411,13 +411,13 @@
       "files": [
         {
           "path": "extension.json",
-          "sha256": "65d50a118a672f6b3693540a3b42b4f43fc30ecf663912d89e7e8be2f25eef87",
+          "sha256": "4c1861626125249b055aea85ae82a1d7c6ba7b406ca2764e4ad0495ee792e1f7",
           "size": 555
         },
         {
           "path": "ko.json",
-          "sha256": "4c9949f6a7342c7cb841ec8d6d07cbdd892e36822fbf233b8d6c4a8a45948b29",
-          "size": 172208
+          "sha256": "34b463aac05eeb0adf7169f9f4c9b5559a1ee8ffc9cd55c8f96c369476a55b3d",
+          "size": 177691
         }
       ]
     },
